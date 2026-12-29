@@ -1,0 +1,6 @@
+﻿window_code,version_no,product_code,basis_formula_ref,stage,param_code,param_name,min_val,typ_val,max_val,unit,condition_json,risk_notes
+ABS-500-STD,1,ABS-500,ABS-500,干燥,drying_temp_c,干燥温度,70,80,90,°C,"{""duration_h"":2}",需按供应商 TDS 确认
+ABS-500-STD,1,ABS-500,ABS-500,干燥,drying_time_h,干燥时间,1,2,3,h,{},避免吸湿导致银纹
+ABS-500-STD,1,ABS-500,ABS-500,塑化,barrel_temp_c,料筒温度,200,220,240,°C,{},避免高温降解
+ABS-500-STD,1,ABS-500,ABS-500,模具,mold_temp_c,模温,40,60,80,°C,{},影响外观与收缩
+ABS-500-BAD,1,ABS-500,ABS-500,塑化,barrel_temp_c,料筒温度,260,250,240,°C,{},上下界倒置，应被拦截

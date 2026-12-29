@@ -1,0 +1,6 @@
+﻿product_code,property_code,value_num,value_text,unit,test_standard,condition_json,value_type,specimen,orientation,valid_until
+ABS-500,density,1.05,,g/cm³,ISO 1183,"{""temperature_c"":23}",typical,,,2027-12-31
+ABS-500,mfi,12,,g/10min,ISO 1133,"{""temperature_c"":230,""load_kg"":10}",typical,,,2027-12-31
+ABS-500,tensile_strength,45,,psi,ISO 527-2,"{""temperature_c"":23}",typical,,,2027-12-31
+ABS-500,hdt,95,,°C,ISO 75-2,{},typical,,,2027-12-31
+ABS-500,ul94,,V-0,等级,UL 94,"{""thickness_mm"":1.5,""color"":""米白""}",typical,,,2027-12-31

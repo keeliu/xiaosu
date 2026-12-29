@@ -1,0 +1,7 @@
+﻿product_code,formula_code,version_no,base_polymer_code,component_code,component_name,role,mass_pct,unit_cost_per_kg,price_currency,evidence_asset_key
+ABS-500,ABS-500-R2,1,ABS,ABS,ABS 基体树脂,base_polymer,96.0,18.0,CNY,cost-basis-note
+ABS-500,ABS-500-R2,1,ABS,AO-1,抗氧体系 AO-1,antioxidant,0.5,60.0,CNY,cost-basis-note
+ABS-500,ABS-500-R2,1,ABS,LUB-1,润滑剂 LUB-1,lubricant,0.3,22.0,CNY,cost-basis-note
+ABS-500,ABS-500-R2,1,ABS,TOU-1,增韧剂 TOU-1,toughener,3.2,36.0,CNY,cost-basis-note
+ABS-500,ABS-500-BAD,1,ABS,ABS,ABS 基体树脂,base_polymer,80.0,18.0,CNY,cost-basis-note
+ABS-500,ABS-500-BAD,1,ABS,TOU-1,增韧剂 TOU-1,toughener,10.0,36.0,CNY,cost-basis-note

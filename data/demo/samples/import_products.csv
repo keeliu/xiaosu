@@ -1,0 +1,6 @@
+﻿supplier,grade_code,name,polymer_code,color,material_category,reinforcement,application_tags,process_methods,compliance,cost_min,cost_max,shape_tags
+海川塑料（演示）,HIPS-300,高抗冲聚苯乙烯 HIPS-300,PS,米白,通用塑料/PS,无,小家电外壳;外观件,注塑,RoHS,9.5,13.0,外壳;浅色
+海川塑料（演示）,HIPS-300,高抗冲聚苯乙烯 HIPS-300,PS,米白,通用塑料/PS,无,小家电外壳;外观件,注塑,RoHS,9.5,13.0,外壳;浅色
+海川塑料（演示）,HIPS-300,高抗冲聚苯乙烯 HIPS-300（改）,PS,米白,通用塑料/PS,无,小家电外壳;外观件,注塑,RoHS,10.5,14.0,外壳;浅色
+海川塑料（演示）,BAD-PP,缺基体聚合物示例,,白色,通用塑料,无,通用,注塑,RoHS,-1,5,通用
+江南工程塑料（演示）,PBT-GF30-MOD,PBT-GF30 改进型（演示）,PBT,浅灰,工程塑料/聚酯,30% 玻璃纤维,家电结构件,注塑,RoHS;REACH,17.0,21.5,支架;浅灰

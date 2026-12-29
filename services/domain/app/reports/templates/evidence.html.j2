@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>证据快照 · {{ asset_ref }}</title>
+<style>
+{{ tokens_css | safe }}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--xs-color-text-primary); background: var(--xs-color-bg-subtle);
+  font-family: var(--xs-typography-family-sans); font-size: 15px; line-height: 1.7; }
+.page { max-width: 900px; margin: 0 auto; background: var(--xs-color-bg-page); padding: 32px 40px 48px; }
+h1 { font-size: 22px; margin: 0 0 6px; }
+h2 { font-size: 15px; margin: 22px 0 6px; padding-top: 12px; border-top: 1px solid var(--xs-color-border-subtle); }
+.eyebrow { font-family: var(--xs-typography-family-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--xs-color-text-tertiary); }
+.mono { font-family: var(--xs-typography-family-mono); font-size: 12.5px; word-break: break-all; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: var(--xs-radius-pill); font-size: 12px; font-weight: 600; border: 1px solid var(--xs-color-border-subtle); background: var(--xs-color-bg-subtle); }
+.badge-ok { color: var(--xs-color-success); background: var(--xs-color-success-soft); border-color: var(--xs-color-success); }
+.badge-warn { color: var(--xs-color-warning); background: var(--xs-color-warning-soft); border-color: var(--xs-color-warning); }
+.badge-danger { color: var(--xs-color-danger); background: var(--xs-color-danger-soft); border-color: var(--xs-color-danger); }
+.callout { padding: 12px 14px; border-left: 3px solid var(--xs-color-info); background: var(--xs-color-info-soft); margin: 12px 0; font-size: 13.5px; border-radius: 0 var(--xs-radius-sm) var(--xs-radius-sm) 0; }
+.callout-danger { border-left-color: var(--xs-color-danger); background: var(--xs-color-danger-soft); }
+.callout-warn { border-left-color: var(--xs-color-warning); background: var(--xs-color-warning-soft); }
+dl { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 6px 14px; margin: 10px 0; font-size: 13.5px; }
+dt { color: var(--xs-color-text-tertiary); }
+dd { margin: 0; word-break: break-word; }
+blockquote { margin: 10px 0; padding: 14px 16px; border-left: 3px solid var(--xs-color-border); background: var(--xs-color-bg-subtle); white-space: pre-wrap; font-size: 14px; }
+a { color: var(--xs-color-info); text-decoration: underline; text-underline-offset: 2px; }
+.disclaimer { margin-top: 20px; padding: 12px 14px; border-left: 3px solid var(--xs-color-warning); background: var(--xs-color-warning-soft); font-size: 12.5px; }
+.footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--xs-color-border-subtle); font-size: 12px; color: var(--xs-color-text-tertiary); }
+@media print { body { background: #fff; } .page { padding: 0; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="eyebrow">XIAOSU AI · EVIDENCE SNAPSHOT · {{ scheme.code }} · {{ scheme.version_label }}</div>
+  <h1>证据快照与原文定位</h1>
+  <div>
+    {% if reachable %}
+      <span class="badge badge-ok">原文可达（已发布有效版本）</span>
+    {% else %}
+      <span class="badge badge-danger">原文不可达 / 待复核</span>
+    {% endif %}
+    <span class="badge">{{ level_label }}</span>
+    <span class="badge">置信度：{{ ref.confidence }}</span>
+  </div>
+  {% if not reachable %}
+  <div class="callout callout-warn"><strong>不可达说明：</strong>{{ unreachable_reason or '原始来源当前不可访问，以下展示封存时的本地原文快照与引用定位。' }}。快照为证据引用时留存的原文片段，不因原文后续变更而改变。</div>
+  {% else %}
+  <div class="callout">原文当前可达；仍以下方本地快照与引用哈希作为封存依据，原始来源链接仅允许 http/https，并在新标签打开。</div>
+  {% endif %}
+
+  <h2>引用定位</h2>
+  <dl>
+    <dt>引用标识</dt><dd class="mono">{{ asset_ref }}</dd>
+    <dt>证据 ID</dt><dd class="mono">{{ ref.id }}</dd>
+    <dt>主张</dt><dd>{{ ref.claim }}</dd>
+    <dt>定位</dt><dd>{{ ref.locator }}</dd>
+    <dt>获取时间（captured_at）</dt><dd>{{ captured_at_display }}</dd>
+    <dt>引用哈希（quote hash）</dt><dd class="mono">{{ ref.quote_hash }}</dd>
+    <dt>证据等级</dt><dd>{{ level_label }}</dd>
+  </dl>
+
+  <h2>原文片段快照（本地留存）</h2>
+  <blockquote>{{ ref.quote }}</blockquote>
+  <div class="footer" style="margin-top:6px;padding-top:0;border:0">快照在证据引用时保存，封存后不可被新版本覆盖；原文不可达时以此快照兜底展示。</div>
+
+  <h2>资产元数据</h2>
+  <dl>
+    <dt>资产标题</dt><dd>{{ asset.title or '—' }}</dd>
+    <dt>资产键 / 版本</dt><dd class="mono">{{ asset.asset_key or '—' }} @ v{{ asset.version_no or '—' }}</dd>
+    <dt>资产类型</dt><dd>{{ asset.asset_type_label or asset.asset_type or '—' }}</dd>
+    <dt>来源类型</dt><dd>{{ asset.source_type or '—' }}</dd>
+    <dt>许可</dt><dd>{{ asset.license or '未注明（演示资料）' }}</dd>
+    <dt>密级</dt><dd>{{ asset.classification or '—' }}</dd>
+    <dt>资产当前状态</dt><dd>{{ asset.status or '—' }}{% if asset.version_no and ref.asset_version and asset.version_no != ref.asset_version %}（引用版本 v{{ ref.asset_version }}；当前展示为另一版本，请以快照为准）{% endif %}</dd>
+    <dt>原始来源链接</dt><dd>{% if safe_source_url %}<a href="{{ safe_source_url }}" target="_blank" rel="noopener noreferrer">{{ safe_source_url }}</a>{% else %}未提供可用的 http/https 原始链接（不展示空链接或伪造 URL）{% endif %}</dd>
+    <dt>引用登记 URL</dt><dd>{% if safe_ref_url %}<a href="{{ safe_ref_url }}" target="_blank" rel="noopener noreferrer">{{ safe_ref_url }}</a>{% else %}—{% endif %}</dd>
+    <dt>所属方案</dt><dd>{{ scheme.code }} · 方案 {{ scheme.id }} · 版本 {{ scheme.version_label }} · 路线 {{ scheme.route_code or '—' }}</dd>
+  </dl>
+
+  <div class="disclaimer"><strong>使用边界：</strong>本证据页仅用于工程评审追溯；文献/专利/内部演示资料不等同于内部已批准事实；R3 探索性证据不构成 FTO（自由实施）或可商用结论。证据片段需结合其适用条件、版本与方法标准理解，不可断章取义。</div>
+  <div class="footer">小塑 AI · 受控证据页 · 模板 {{ template_version }} · 生成于 {{ generated_at_display }} · 本页自包含、无脚本与外部依赖，可离线阅读与打印。</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,733 @@
+{
+  "schemaVersion": "1.0",
+  "document": "design-evidence",
+  "version": "5.0.0",
+  "date": "2026-12-27",
+  "status": "current",
+  "prdVersion": "5.0",
+  "prdAnchor": "§6.1（设计规范来源、置信度与不改动边界）",
+  "tokenSource": "设计规范/design-tokens.json",
+  "designSpec": "设计规范/xiaoshu-ai-design.md",
+  "decisions": "设计规范/design-decisions.json",
+  "implementationGuide": "docs/design/design-system.md",
+  "method": "以 PRD v5.0 §6.1 对用户截图的转述与 §6.2–§6.9 的明文约束为直接依据；截图像素采样结论来自 PRD 转述，本次交付未接触原图、未重新采样；PRD 未规定而实现必需的颜色、状态与尺寸，按 WCAG 2.2 AA 与工程一致性补齐并逐项标注为推断。",
+  "confidenceLevels": {
+    "high": "PRD v5.0 明文给出取值或约束，或 REF-001 转述事实直接支持；可作为实现与验收硬依据。",
+    "medium": "PRD 只给出方向或范围，由设计系统按可访问性与一致性补齐；需界面走查或可用性测试确认观感与语义识别。",
+    "low": "缺少直接证据、仅作降级或暂定约定；不得声称已由小塑真实用户验证。"
+  },
+  "references": [
+    {
+      "id": "REF-001",
+      "kind": "user-provided-screenshot",
+      "title": "LeapAvid 设计风格库页面",
+      "description": "用户向 PRD 编写提供的设计风格库展示页截图；PRD §6.1 记录其尺寸 1127×873 及像素采样结论，作为小塑 AI 设计语言的唯一直接参考。",
+      "dimensions": {
+        "width": 1127,
+        "height": 873
+      },
+      "source": "用户提供（经 PRD v5.0 §6.1 转述）",
+      "inRepo": false,
+      "repoNote": "设计规范/ 与 docs/design/ 中未提交该截图；本索引只记录 PRD 对截图的转述事实，不声称仓库内存在图像文件、Figma 源或小塑真实界面截图。",
+      "capturedAt": null,
+      "prdAnchor": "§6.1",
+      "observedFacts": [
+        {
+          "id": "REF-001-F1",
+          "statement": "页面以近白背景为主，约占 62.5%。",
+          "confidence": "high",
+          "basis": "PRD §6.1 截图像素采样转述"
+        },
+        {
+          "id": "REF-001-F2",
+          "statement": "标题/选中态关键色为 #141414、#FFFFFF、#F5F5F5 等。",
+          "confidence": "high",
+          "basis": "PRD §6.1 截图像素采样转述"
+        },
+        {
+          "id": "REF-001-F3",
+          "statement": "使用浅灰大圆角搜索/筛选胶囊；选中筛选器黑底白字。",
+          "confidence": "high",
+          "basis": "PRD §6.1 转述；原型文字见 PRD §6.5 与 §4.4"
+        },
+        {
+          "id": "REF-001-F4",
+          "statement": "白卡细描边、约 12–16px 圆角；充分留白、少装饰。",
+          "confidence": "high",
+          "basis": "PRD §6.1 转述"
+        }
+      ],
+      "limitations": [
+        "LeapAvid 风格库展示页不等于小塑 AI 实际工作台，不能据此声称小塑真实界面已完成视觉验收。",
+        "截图仅作设计语言参照，不作为品牌移植依据；不复刻 LeapAvid 名称、Logo、专有素材或第三方品牌字体。",
+        "截图中粉/橙/蓝/绿多主题缩略图不继承到工作台。"
+      ]
+    }
+  ],
+  "inheritance": {
+    "summary": "直接继承集中在黑白灰主色、白卡细边、12–16px 圆角、浅灰胶囊与黑底白字选中态；管理后台语义色、状态组件、响应式、焦点与动效、六模块模板均为 PRD 约束下的工程化补齐。",
+    "directInheritance": [
+      {
+        "id": "DIR-01",
+        "tokens": [
+          "color.brand",
+          "color.brandHover",
+          "color.brandSoft",
+          "color.bgSubtle",
+          "color.bgPage",
+          "color.textPrimary",
+          "color.textInverse"
+        ],
+        "confidence": "high",
+        "basis": "REF-001 像素采样（PRD §6.1 转述）+ PRD §6.2 明示取值",
+        "notes": "近白纸面、近黑主色、#F5F5F5 浅灰面；主按钮黑底白字。"
+      },
+      {
+        "id": "DIR-02",
+        "tokens": [
+          "color.textSecondary",
+          "color.textTertiary"
+        ],
+        "confidence": "high",
+        "basis": "PRD §6.2 明示取值（中灰说明 + 辅助文字），与 REF-001“中灰说明”一致",
+        "notes": "白底对比度 7.00:1 / 4.74:1；textTertiary 不得用于 bgSubtle 上的正文（4.35:1）。"
+      },
+      {
+        "id": "DIR-03",
+        "tokens": [
+          "radius.md",
+          "radius.lg",
+          "radius.xl",
+          "shadow.card",
+          "shadow.raised"
+        ],
+        "confidence": "high",
+        "basis": "REF-001 观察“白卡细描边、约 12–16px 圆角、少装饰” + PRD §6.3 明示取值",
+        "notes": "按钮/输入 8px，卡片/表格容器 12px，首页主卡/报告封面 16px；不做重玻璃、霓虹光晕与强投影堆叠。"
+      },
+      {
+        "id": "DIR-04",
+        "tokens": [
+          "components.pill.background",
+          "components.pill.selectedBackground",
+          "components.pill.selectedText",
+          "components.navigation.itemActive.background",
+          "components.navigation.itemActive.indicatorColor"
+        ],
+        "confidence": "high",
+        "basis": "REF-001“浅灰大圆角搜索/筛选胶囊；选中筛选器黑底白字” + PRD §6.4/§6.5/§6.9",
+        "notes": "筛选胶囊未选浅灰底黑字、选中黑底白字；导航当前项为浅灰底 + 3px 黑色底标 + 加粗，不把导航项做成黑色实心按钮。"
+      }
+    ],
+    "inferredTokens": [
+      {
+        "id": "INF-01",
+        "tokens": [
+          "color.accent",
+          "color.accentText",
+          "color.accentSoft",
+          "color.cobalt",
+          "color.cobaltSoft"
+        ],
+        "origin": "engineering-inference",
+        "confidence": "medium",
+        "valueConfidence": "high",
+        "basis": "PRD §6.1 将语义色列为工程化补齐；PRD §6.2 固定精确取值与用途",
+        "validation": "对比度审计：accent 白底 2.81:1、cobalt 白底 4.19:1，仅作图形/细线/图表/焦点/选中描边；正文成功字用 accentText 5.82:1，链接/信息用 info 5.57:1。"
+      },
+      {
+        "id": "INF-02",
+        "tokens": [
+          "color.success",
+          "color.successSoft",
+          "color.warning",
+          "color.warningSoft",
+          "color.danger",
+          "color.dangerSoft",
+          "color.info",
+          "color.infoSoft"
+        ],
+        "origin": "engineering-inference",
+        "confidence": "medium",
+        "valueConfidence": "high",
+        "basis": "PRD §6.2 给出 success/warning/danger/info 精确值；successSoft/#FFF4E5/dangerSoft/#FCEDEC 为按“浅底深字”补齐的浅色底",
+        "validation": "所有软底对白底与同色深字均 ≥4.5:1（success 4.91、warning 4.81、danger 4.62、info 5.01）；语义识别需可用性测试。"
+      },
+      {
+        "id": "INF-03",
+        "tokens": [
+          "color.bgPressed",
+          "color.dangerHover",
+          "color.dangerActive",
+          "color.overlay",
+          "color.link",
+          "color.linkHover",
+          "color.linkHoverDecoration"
+        ],
+        "origin": "engineering-inference",
+        "confidence": "medium",
+        "valueConfidence": "medium",
+        "basis": "PRD 要求 hover/active/focus-visible/disabled/loading 状态明确，但只给出部分 hover 值；按可访问性与状态可辨补齐",
+        "validation": "dangerHover/dangerActive 反白对比度 6.30:1 / 7.72:1；链接文字悬停保持 #0066CC（5.57:1），cobalt 仅用于悬停下划线/装饰（见 DD-004）。"
+      },
+      {
+        "id": "INF-04",
+        "tokens": [
+          "typography.family",
+          "typography.scale.eyebrow",
+          "typography.scale.kpiLabel",
+          "typography.scale.badge",
+          "typography.scale.version",
+          "typography.scale.label",
+          "typography.scale.navItem",
+          "typography.scale.navItemActive",
+          "typography.scale.tableHeader",
+          "typography.scale.reportBody",
+          "typography.scale.kpiValue",
+          "typography.scale.displayLarge"
+        ],
+        "origin": "engineering-inference",
+        "confidence": "medium",
+        "valueConfidence": "high",
+        "basis": "PRD §6.3 给出字体族、caption/body/card title/H1/display 阶梯与数字等宽规则；其余角色（eyebrow、badge、version、tableHeader、kpiValue、reportBody 等）为把规则落到组件而补齐",
+        "validation": "角色字号均落在 PRD 允许范围内：正文最小 14px、辅助最小 12px、KPI 数字 28–32、弹窗/抽屉标题 18–20、报告封面 40px、表格表头 12–13px、eyebrow 11px 等宽大写。"
+      },
+      {
+        "id": "INF-05",
+        "tokens": [
+          "spacing.base",
+          "spacing.4",
+          "spacing.8",
+          "spacing.12",
+          "spacing.16",
+          "spacing.20",
+          "spacing.24",
+          "spacing.32",
+          "spacing.40",
+          "spacing.48",
+          "spacing.64"
+        ],
+        "origin": "engineering-inference",
+        "confidence": "high",
+        "valueConfidence": "high",
+        "basis": "PRD §6.3 明示“4px 基准；4/8/12/16/20/24/32/40/48/64”；PRD §6.1 的“8px 间距基准”为旧表述，按 §6.3 与 4px 基准执行（见 DD-008）",
+        "validation": "结合 12 列/24px gutter/32px 安全边距的桌面栅格；无随意 margin 堆叠。"
+      },
+      {
+        "id": "INF-06",
+        "tokens": [
+          "layout.topNavHeight",
+          "layout.pageHeaderHeight",
+          "layout.pageHeaderMaxHeight",
+          "layout.contentMaxWidth",
+          "layout.contentCenterMinWidth",
+          "layout.reportMaxWidth",
+          "layout.reportEvidenceWidth",
+          "layout.assistantWidth",
+          "layout.drawerWidthMin",
+          "layout.drawerWidthDefault",
+          "layout.drawerWidthMax",
+          "layout.dialogWidthConfirm",
+          "layout.dialogWidthWideMin",
+          "layout.dialogWidthWide",
+          "layout.dialogWidthWideMax",
+          "layout.gridColumns",
+          "layout.gridGutter",
+          "layout.pageSafeX",
+          "layout.pageSafeNarrow",
+          "layout.sectionGapMin",
+          "layout.sectionGapMax"
+        ],
+        "origin": "engineering-inference",
+        "confidence": "medium",
+        "valueConfidence": "high",
+        "basis": "PRD §6.4/§6.5/§6.9 给出 64/56/1440/960/360/320/480/720–960/12 列/24px/32px 等；dialogWidthWide=840 与 pageSafeNarrow=16 为区间中值/窄屏补齐",
+        "validation": "1440/1280/1024/390 视口走查；960–1279 助手转抽屉；768–959 单栏；<768 横向滚动或更多；200% 缩放 320px 不丢内容。"
+      },
+      {
+        "id": "INF-07",
+        "tokens": [
+          "breakpoints.xs",
+          "breakpoints.sm",
+          "breakpoints.md",
+          "breakpoints.lg",
+          "breakpoints.xl"
+        ],
+        "origin": "engineering-inference",
+        "confidence": "medium",
+        "valueConfidence": "high",
+        "basis": "PRD §6.4 明示 1280/960/768/390；xl=1600 来自 PRD §6.3“≥1600px 内容居中最大 1440px”",
+        "validation": "CSS 媒体查询不能使用 var()，断点值仅作 JS/文档/预处理器常量来源。"
+      },
+      {
+        "id": "INF-08",
+        "tokens": [
+          "focus.ringWidth",
+          "focus.ringOffset",
+          "focus.ringColor",
+          "focus.ringStyle",
+          "motion.durationFast",
+          "motion.durationBase",
+          "motion.durationSlow",
+          "motion.durationDrawer",
+          "motion.easing",
+          "motion.reducedMotionDuration"
+        ],
+        "origin": "engineering-inference",
+        "confidence": "medium",
+        "valueConfidence": "high",
+        "basis": "PRD §6.7 明示 2px cobalt 焦点环、2px 偏移、120–200ms、抽屉 240ms、尊重 prefers-reduced-motion；easing 采用 ease-out 曲线 cubic-bezier(0, 0, 0.2, 1)",
+        "validation": "键盘走查；减动效下过渡近乎瞬时且不依赖动画传递信息。"
+      },
+      {
+        "id": "INF-09",
+        "tokens": [
+          "touchTarget.min",
+          "touchTarget.buttonHeight",
+          "touchTarget.buttonHeightCompact",
+          "touchTarget.iconButtonHeight",
+          "touchTarget.inputHeightMin",
+          "touchTarget.inputHeightMax",
+          "icon.sizeSm",
+          "icon.sizeMd",
+          "icon.sizeLg",
+          "icon.strokeWidth"
+        ],
+        "origin": "engineering-inference",
+        "confidence": "medium",
+        "valueConfidence": "high",
+        "basis": "PRD §6.3 明示 ≥44px 热区、按钮 36px/紧凑 32px、输入 36–40px、图标 16px 线性；icon 20/24px 与 stroke 1.5 为多图标尺寸补齐",
+        "validation": "所有可点击/触控目标以伪元素或 padding 扩展热区至 44×44；图标按钮带 aria-label 与 tooltip。"
+      },
+      {
+        "id": "INF-10",
+        "tokens": [
+          "components.iconButton",
+          "components.navigation",
+          "components.button",
+          "components.input",
+          "components.card",
+          "components.pill",
+          "components.tab",
+          "components.table",
+          "components.emptyState",
+          "components.dialog",
+          "components.drawer",
+          "components.toast",
+          "components.badge",
+          "components.kpi",
+          "components.step",
+          "components.assistant",
+          "components.progress",
+          "components.skeleton",
+          "components.notice",
+          "components.report",
+          "components.domain"
+        ],
+        "origin": "engineering-inference",
+        "confidence": "medium",
+        "valueConfidence": "high",
+        "basis": "PRD §6.5–§6.9 给出组件行为、状态与布局约束；组件令牌调用关系、额外状态与安全字段（链接协议白名单、iframe 最小权限）为本设计系统编码",
+        "validation": "组件 Storybook/静态页走查状态矩阵；报告用独立 HTML 与界面同源令牌验证。"
+      },
+      {
+        "id": "INF-11",
+        "tokens": [
+          "zIndex.base",
+          "zIndex.sticky",
+          "zIndex.nav",
+          "zIndex.drawer",
+          "zIndex.dialog",
+          "zIndex.toast",
+          "zIndex.skipLink"
+        ],
+        "origin": "engineering-inference",
+        "confidence": "medium",
+        "valueConfidence": "medium",
+        "basis": "PRD 未给层级值；按“顶部导航固定、一个时刻最多一层模态、Toast 不被遮挡、跳转链接首次 Tab 可见”补齐",
+        "validation": "弹窗覆盖抽屉、Toast 覆盖弹窗；不使用任意 9999。"
+      },
+      {
+        "id": "INF-12",
+        "tokens": [
+          "chart.seriesOne",
+          "chart.seriesTwo",
+          "chart.seriesThree",
+          "chart.grid",
+          "chart.axis",
+          "chart.label",
+          "chart.maxSeries"
+        ],
+        "origin": "engineering-inference",
+        "confidence": "medium",
+        "valueConfidence": "high",
+        "basis": "PRD §6.2“图表主序列蓝、对照序列绿、第三序列灰；超过 6 类改分面或表格”",
+        "validation": "直接标注数据标签，不只靠图例；提供文字表替代；不单靠颜色区分序列。"
+      }
+    ],
+    "notInherited": [
+      "LeapAvid 名称、Logo、专有素材与第三方品牌字体。",
+      "REF-001 缩略图中的粉/橙/蓝/绿多主题叠加。",
+      "紫色渐变、玻璃拟态、强投影堆叠、无信息价值的自动动效、营销式大标题。",
+      "以左侧栏承载一级模块的导航形态（PRD §6.4 明确取消）。"
+    ]
+  },
+  "assumptions": [
+    {
+      "id": "ASM-01",
+      "statement": "首页 /、知识库 /knowledge、基础资料 /master-data、系统配置 /settings 为工程约定的模块路径；/customers、/customers/new、/customers/:id、/requirements、/requirements/:id/solutions/:version 来自 PRD §4.4。",
+      "status": "confirmed-with-lead",
+      "impact": "primaryNavItems.path；Client 在 DSH 内使用 hash 形式（#/、#/customers…），令牌 path 字段保持无 hash 的规范形式。"
+    },
+    {
+      "id": "ASM-02",
+      "statement": "CSS 变量规范前缀为 --xs-；PRD §6.2 字面量 --color-* 作为无前缀兼容别名保留。",
+      "status": "accepted",
+      "impact": "cssPrefix、cssVariables、cssAliases；见 DD-020。"
+    },
+    {
+      "id": "ASM-03",
+      "statement": "状态软底色 successSoft=#E9F8EF、warningSoft=#FFF4E5、dangerSoft=#FCEDEC、infoSoft=#EAF4FF，以及 bgPressed=#ECECEC、overlay=rgba(20,20,20,0.48)、dangerHover=#B22F29、dangerActive=#9B2823 为推断值。",
+      "status": "pending-usability-validation",
+      "impact": "成功/警告/危险/信息徽标、内联提示、Toast、按下态；对比度已校验。"
+    }
+  ],
+  "contrastAudit": {
+    "standard": "WCAG 2.2 AA：正文/交互文字 ≥4.5:1；大号文字 ≥3:1；输入/图标/焦点等非文本 ≥3:1。",
+    "method": "按 sRGB 相对亮度公式计算；比例为十进制四舍五入到两位。",
+    "results": [
+      {
+        "pair": "textPrimary on bgPage",
+        "foreground": "#141414",
+        "background": "#FFFFFF",
+        "ratio": 18.42,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "textPrimary on bgSubtle",
+        "foreground": "#141414",
+        "background": "#F5F5F5",
+        "ratio": 16.9,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "textPrimary on bgPressed",
+        "foreground": "#141414",
+        "background": "#ECECEC",
+        "ratio": 15.59,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "textSecondary on bgPage",
+        "foreground": "#595959",
+        "background": "#FFFFFF",
+        "ratio": 7.0,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "textSecondary on bgSubtle",
+        "foreground": "#595959",
+        "background": "#F5F5F5",
+        "ratio": 6.42,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "textTertiary on bgPage",
+        "foreground": "#737373",
+        "background": "#FFFFFF",
+        "ratio": 4.74,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "textTertiary on bgSubtle",
+        "foreground": "#737373",
+        "background": "#F5F5F5",
+        "ratio": 4.35,
+        "required": 4.5,
+        "result": "fail",
+        "usageRestriction": "禁止用于 bgSubtle 上的正文/必要说明；bgSubtle 上必要文字改用 textPrimary 或 textSecondary（6.42:1）。"
+      },
+      {
+        "pair": "textInverse on brand",
+        "foreground": "#FFFFFF",
+        "background": "#141414",
+        "ratio": 18.42,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "textInverse on brandHover",
+        "foreground": "#FFFFFF",
+        "background": "#000000",
+        "ratio": 21.0,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "textInverse on dangerHover",
+        "foreground": "#FFFFFF",
+        "background": "#B22F29",
+        "ratio": 6.3,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "textInverse on dangerActive",
+        "foreground": "#FFFFFF",
+        "background": "#9B2823",
+        "ratio": 7.72,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "accent on bgPage",
+        "foreground": "#00B24C",
+        "background": "#FFFFFF",
+        "ratio": 2.81,
+        "required": 4.5,
+        "result": "fail",
+        "usageRestriction": "不作白底正文色；仅用于图形、细线、图表、命中/匹配度图形强调。"
+      },
+      {
+        "pair": "cobalt on bgPage",
+        "foreground": "#0076FD",
+        "background": "#FFFFFF",
+        "ratio": 4.19,
+        "required": 4.5,
+        "result": "fail",
+        "usageRestriction": "不作白底正文色；仅用于 2px 焦点环、选中描边、图表第二色、引用高亮、链接悬停下划线（非文本 ≥3:1 通过）。"
+      },
+      {
+        "pair": "accentText on bgPage",
+        "foreground": "#00753A",
+        "background": "#FFFFFF",
+        "ratio": 5.82,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "info on bgPage",
+        "foreground": "#0066CC",
+        "background": "#FFFFFF",
+        "ratio": 5.57,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "success on bgPage",
+        "foreground": "#137A46",
+        "background": "#FFFFFF",
+        "ratio": 5.38,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "warning on bgPage",
+        "foreground": "#A35A00",
+        "background": "#FFFFFF",
+        "ratio": 5.22,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "danger on bgPage",
+        "foreground": "#C7362F",
+        "background": "#FFFFFF",
+        "ratio": 5.25,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "success on successSoft",
+        "foreground": "#137A46",
+        "background": "#E9F8EF",
+        "ratio": 4.91,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "warning on warningSoft",
+        "foreground": "#A35A00",
+        "background": "#FFF4E5",
+        "ratio": 4.81,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "danger on dangerSoft",
+        "foreground": "#C7362F",
+        "background": "#FCEDEC",
+        "ratio": 4.62,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "info on infoSoft",
+        "foreground": "#0066CC",
+        "background": "#EAF4FF",
+        "ratio": 5.01,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "accentText on accentSoft",
+        "foreground": "#00753A",
+        "background": "#E9F8EF",
+        "ratio": 5.31,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "border on bgPage",
+        "foreground": "#8A8A8A",
+        "background": "#FFFFFF",
+        "ratio": 3.45,
+        "required": 3.0,
+        "result": "pass"
+      },
+      {
+        "pair": "border on bgSubtle",
+        "foreground": "#8A8A8A",
+        "background": "#F5F5F5",
+        "ratio": 3.17,
+        "required": 3.0,
+        "result": "pass"
+      },
+      {
+        "pair": "borderSubtle on bgPage",
+        "foreground": "#E8E8E8",
+        "background": "#FFFFFF",
+        "ratio": 1.23,
+        "required": 3.0,
+        "result": "fail",
+        "usageRestriction": "仅作卡片/表格/分隔线等装饰细边；不得作为输入框、按钮、复选框等控件边界。"
+      },
+      {
+        "pair": "textSecondary on successSoft",
+        "foreground": "#595959",
+        "background": "#E9F8EF",
+        "ratio": 6.38,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "textSecondary on warningSoft",
+        "foreground": "#595959",
+        "background": "#FFF4E5",
+        "ratio": 6.45,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "textSecondary on dangerSoft",
+        "foreground": "#595959",
+        "background": "#FCEDEC",
+        "ratio": 6.16,
+        "required": 4.5,
+        "result": "pass"
+      },
+      {
+        "pair": "textSecondary on infoSoft",
+        "foreground": "#595959",
+        "background": "#EAF4FF",
+        "ratio": 6.3,
+        "required": 4.5,
+        "result": "pass"
+      }
+    ],
+    "failuresAreUsageRestrictions": true
+  },
+  "gaps": [
+    {
+      "id": "GAP-01",
+      "title": "缺少小塑真实工作台使用截图",
+      "description": "设计语言仅来自 REF-001（LeapAvid 设计风格库展示页）；没有小塑 AI 工作台真实页面、真实任务流或真实数据密度下的截图。全部组件状态、六模块模板与响应式行为均为 PRD 约束下的工程推断，未经过真实界面校准。",
+      "impact": "组件观感、信息密度、长表/长文本可读性、报告与工作台的一致性尚未由真实使用验证。",
+      "status": "open",
+      "severity": "medium",
+      "mitigation": "实现后用 1440/1280/1024/390 视口走查关键页面并留存截图；真实数据密度下复核表格行高、KPI 卡、候选卡与证据抽屉；可用性测试记录问题并回写规范版本。",
+      "verification": "设计规范 §11.6 验收清单；关键页面截图与键盘走查清单。"
+    },
+    {
+      "id": "GAP-02",
+      "title": "无深色主题、品牌专有字体与 Figma 源",
+      "description": "PRD §6.1 明确没有深色主题、品牌专有字体与 Figma 源；v5.0 只交付浅色模式。字体族使用 Inter / JetBrains Mono（开源）并回退系统中文与等宽字体，不加载未授权商业字体，不移植 LeapAvid 品牌字体。",
+      "impact": "宿主若强制深色，当前语义色与阴影未经深色对比度验证；不能声称已交付深色主题或品牌字体；设计稿无法从 Figma 源追踪。",
+      "status": "open",
+      "severity": "medium",
+      "mitigation": "不按操作系统自动反色、不对全站使用 CSS filter；若 DSH 宿主强制深色，单独立项重新评审并校验全部语义色与焦点/边框对比度，更新规范版本。字体若自托管，需随包附开源许可证；否则仅使用系统回退栈。",
+      "verification": "theme.supported 仅 [light]；主题回归用例覆盖强制深色宿主下的可读性提示与降级说明。"
+    },
+    {
+      "id": "GAP-03",
+      "title": "窄屏属于降级推断，不承诺完整手机端配置操作",
+      "description": "<768px 仅承诺单列查看/应急操作；390px 为最小走查宽度；320px 仅作为 200% 缩放等效宽度的内容不丢失检查。顶部菜单横向滚动/“更多”收进次要入口、助手转抽屉/全宽、复杂表单与配方校核的窄屏行为均为工程推断。",
+      "impact": "窄屏体验、导航溢出顺序、抽屉全宽、表格横向滚动与首列冻结尚未由真机验证；不承诺在手机上完成基础资料导入、配方校核或系统配置全量操作。",
+      "status": "open",
+      "severity": "medium",
+      "mitigation": "窄屏保留首页与当前模块可见，一级模块顺序不变、不改成左侧栏；350–767px 横向滚动或“更多”并保留当前项；复杂操作提示“请在桌面端完成”；390/320 视口走查内容不丢失、无整页双滚动条。",
+      "verification": "390 视口走查与 200%/320px 缩放检查；窄屏不承诺项写入验收说明。"
+    }
+  ],
+  "pendingValidation": [
+    {
+      "id": "PV-01",
+      "item": "状态软底色与 dangerHover/Active、bgPressed、overlay 的观感与语义识别",
+      "relatedTokens": [
+        "color.successSoft",
+        "color.warningSoft",
+        "color.dangerSoft",
+        "color.infoSoft",
+        "color.bgPressed",
+        "color.dangerHover",
+        "color.dangerActive",
+        "color.overlay"
+      ],
+      "method": "组件状态矩阵走查 + 5–8 名目标用户可用性测试；记录“仅靠颜色能否区分状态”的失败案例。"
+    },
+    {
+      "id": "PV-02",
+      "item": "960–1279px 下助手改右侧抽屉后是否遮挡列表关键操作；报告证据栏 320px 在 1024px 下是否需要改为抽屉",
+      "relatedTokens": [
+        "layout.assistantWidth",
+        "layout.reportEvidenceWidth",
+        "components.drawer.widthEvidence"
+      ],
+      "method": "1024×768 与 1280×800 视口走查；验证不遮关键操作、可关闭、焦点返回。"
+    },
+    {
+      "id": "PV-03",
+      "item": "768–959px 顶部菜单“更多”与横向滚动的取舍及当前项可见性",
+      "relatedTokens": [
+        "breakpoints.sm",
+        "breakpoints.md",
+        "components.navigation.overflowMenu"
+      ],
+      "method": "768/860/959 视口走查；键盘可达、当前模块始终可见、顺序不变。"
+    },
+    {
+      "id": "PV-04",
+      "item": "16px 线性图标集的具体选型与许可证",
+      "relatedTokens": [
+        "icon.sizeSm",
+        "icon.sizeMd",
+        "icon.sizeLg",
+        "icon.strokeWidth"
+      ],
+      "method": "优先内联 SVG 或引入与现有前端许可兼容的开源线性图标集；每个图标有 aria-label 或 aria-hidden 配对文本；不得使用 LeapAvid 专有图标。"
+    }
+  ],
+  "artifacts": {
+    "tokens": "设计规范/design-tokens.json",
+    "spec": "设计规范/xiaoshu-ai-design.md",
+    "evidence": "设计规范/design-evidence.json",
+    "decisions": "设计规范/design-decisions.json",
+    "implementationGuide": "docs/design/design-system.md"
+  }
+}

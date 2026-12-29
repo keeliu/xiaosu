@@ -1,0 +1,71 @@
+# 小塑 AI CI 工作流模板。
+# 启用方式：将本文件复制为 .github/workflows/ci.yml 并提交
+# （GitHub 要求推送/创建工作流文件的凭据具备 workflow 权限；若所用 PAT 仅有 repo 权限会被拒绝）。
+# 详见 ci/README.md。本地同等步骤已通过 `scripts/check-all.ps1` 验证。
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  openspec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate OpenSpec specs (strict)
+        run: npx --yes @fission-ai/openspec@2.4.2 validate --all --strict --no-interactive
+
+  domain-service:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/domain
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: services/domain/requirements.txt
+      - name: Install domain dependencies
+        run: pip install -r requirements.txt
+      - name: Run pytest (unit / API / contract)
+        run: pytest -q
+      - name: Alembic migration smoke
+        env:
+          XIAOSU_ENV: test
+          XIAOSU_DATA_DIR: /tmp/xiaosu-ci
+          XIAOSU_SEED_DEMO: '0'
+          XIAOSU_AUTO_MIGRATE: '0'
+          XIAOSU_SECRET_KEY: ci-dummy-secret
+          DATABASE_URL: sqlite:////tmp/xiaosu-ci/ci.db
+        run: |
+          mkdir -p /tmp/xiaosu-ci
+          alembic upgrade head
+
+  client-bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - name: Build and statically check design tokens
+        run: npm run check:tokens
+      - name: Build client bundle
+        run: npm run build:client
+      - name: Check DSH Client bundle
+        run: npm run check:client
+      - name: Check generated files are current
+        run: |
+          git diff --exit-code -- plugins/xiaosu-workbench/client/client.js plugins/xiaosu-workbench/client/src/generated-tokens.js services/domain/app/reports/tokens_generated.json

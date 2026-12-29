@@ -1,0 +1,69 @@
+# 生产形态参考编排：PostgreSQL 16 + Redis 7 + 领域服务。
+# 本地演示无需 Docker：按 README 使用 SQLite + 本地对象目录即可。
+# 说明：域服务的默认生产蓝图使用 PostgreSQL 与对象存储适配；本仓库本地对象目录已实现，
+#       S3/MinIO 适配与 Celery Worker 属于后续生产化切换项（见 docs/acceptance.md）。
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-xiaosu}
+      POSTGRES_USER: ${POSTGRES_USER:-xiaosu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-in-production}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-xiaosu} -d ${POSTGRES_DB:-xiaosu}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  domain:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.domain
+    environment:
+      XIAOSU_ENV: production
+      XIAOSU_DATA_DIR: /var/lib/xiaosu
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-xiaosu}:${POSTGRES_PASSWORD:-change-me-in-production}@postgres:5432/${POSTGRES_DB:-xiaosu}
+      XIAOSU_AUTO_MIGRATE: "0"
+      XIAOSU_SEED_DEMO: "0"
+      XIAOSU_DEMO_AUTH: "0"
+      XIAOSU_DEMO_MODE: "0"
+      XIAOSU_SECRET_KEY: ${XIAOSU_SECRET_KEY:?set-a-strong-secret-in-production}
+      XIAOSU_SERVICE_TOKEN: ${XIAOSU_SERVICE_TOKEN:-}
+      XIAOSU_JOB_BACKEND: ${XIAOSU_JOB_BACKEND:-thread}
+      XIAOSU_SCHEDULER_ENABLED: "1"
+      WEKNORA_BASE_URL: ${WEKNORA_BASE_URL:-}
+      WEKNORA_API_KEY: ${WEKNORA_API_KEY:-}
+      WEKNORA_KB_ID: ${WEKNORA_KB_ID:-2f472cee-d30d-426f-8510-740277e8ba80}
+      XIAOSU_LLM_BASE_URL: ${XIAOSU_LLM_BASE_URL:-}
+      XIAOSU_LLM_API_KEY: ${XIAOSU_LLM_API_KEY:-}
+      XIAOSU_LLM_MODEL: ${XIAOSU_LLM_MODEL:-}
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - xiaosudata:/var/lib/xiaosu
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  xiaosudata:

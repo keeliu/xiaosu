@@ -1,0 +1,3 @@
+﻿asset_type,title,publication_number,applicant,jurisdiction,legal_status,legal_status_observed_at,source_url,license,valid_from,valid_to,abstract
+patent,无卤阻燃聚酰胺组合物（演示专利）,CN000000000A,演示材料研究院,CN,公开（演示）,2026-12-01,https://example.invalid/patent/demo-1,演示资料，仅限内部验收,2026-01-01,2027-12-31,一种用于薄壁制件的无卤阻燃聚酰胺组合物，包含磷系阻燃剂、成炭协效剂与抗滴落组分；实施例数据为演示。
+standard,塑料 阻燃性能试验方法（演示标准）,DEMO-UL94-2026,演示标准化组织,CN,现行（演示）,2026-12-01,https://example.invalid/standard/demo-1,演示资料，仅限内部验收,2026-01-01,2027-12-31,演示标准文本：规定水平/垂直燃烧试验的试样尺寸、厚度与判定口径；不替代正式标准。

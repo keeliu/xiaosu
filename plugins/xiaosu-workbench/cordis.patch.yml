@@ -1,0 +1,3 @@
+- insert:
+    - id: xiaosu-workbench
+      name: '@local/xiaosu-workbench'

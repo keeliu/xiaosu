@@ -1,0 +1,102 @@
+{
+  "generatedAt": "2026-12-29T06:38:11.649Z",
+  "base": "http://127.0.0.1:8898/",
+  "errors": [],
+  "report": [
+    {
+      "name": "main[xiaosu] registered in harness",
+      "ok": true,
+      "detail": "{\"name\":\"main\",\"key\":\"xiaosu\",\"label\":\"小塑 AI\"}"
+    },
+    {
+      "name": "sidebar.panellist registration present",
+      "ok": true,
+      "detail": "{\"name\":\"sidebar.panellist\",\"id\":\"xiaosu\",\"order\":30,\"label\":\"小塑 AI\"}"
+    },
+    {
+      "name": "home rendered",
+      "ok": true,
+      "detail": "跳到主内容 小塑 AI 工作台 首页 客户管理 需求及方案管理 知识库管理 基础资料 系统配置 演示数据 · 非生产配方 1 李工 李工 工作台总览 下午好，李工 平台管理员 2026 年 12 月 29 日 · 星期二 租户：小塑 AI "
+    },
+    {
+      "name": "six top nav labels",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "admin sees system config nav",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home KPI content from backend",
+      "ok": true,
+      "detail": "跳到主内容 小塑 AI 工作台 首页 客户管理 需求及方案管理 知识库管理 基础资料 系统配置 演示数据 · 非生产配方 1 李工 李工 工作台总览 下午好，李工 平台管理员 2026 年 12 月 29 日 · 星期二 租户：小塑 AI 演示租户 数据读取于 2026-12-29 14:37 演示数据 · 非生产配方 ＋ 新增需求 新增客户 导入物性表 同步知识库 查看任务日志 新建知识文档 继"
+    },
+    {
+      "name": "customers page opened",
+      "ok": true,
+      "detail": "#/customers"
+    },
+    {
+      "name": "seeded customer visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "requirements page opened",
+      "ok": true,
+      "detail": "#/requirements"
+    },
+    {
+      "name": "seeded requirements visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "knowledge page opened",
+      "ok": true,
+      "detail": "#/knowledge"
+    },
+    {
+      "name": "knowledge content visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "master data page opened",
+      "ok": true,
+      "detail": "#/master-data"
+    },
+    {
+      "name": "master data content visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "settings page opened",
+      "ok": true,
+      "detail": "#/settings"
+    },
+    {
+      "name": "settings content visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "narrow viewport has no crash",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "viewer identity switch hides settings nav",
+      "ok": true,
+      "detail": "跳到主内容 小塑 AI 工作台 首页 客户管理 需求及方案管理 知识库管理 基础资料 演示数据 · 非生产配方 访客 访客 工作台总览 下午好，访客 只读访客 2026 年 12 月 29 日 · 星期二 租户：小塑 AI 演示租户 数据读取于 2026-12-29 14:38 演示数据 · 非生产配方 继续澄清 任务"
+    },
+    {
+      "name": "no browser console/page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

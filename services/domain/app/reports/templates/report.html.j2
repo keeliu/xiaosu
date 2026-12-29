@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>小塑 AI 方案评审报告 · {{ requirement.code }} · {{ version_label }}</title>
+<style>
+{{ tokens_css | safe }}
+* { box-sizing: border-box; }
+html { background: var(--xs-color-bg-subtle); }
+body { margin: 0; color: var(--xs-color-text-primary); background: var(--xs-color-bg-subtle);
+  font-family: var(--xs-typography-family-sans); font-size: 15px; line-height: 1.65; }
+.report { max-width: 1040px; margin: 0 auto; background: var(--xs-color-bg-page); padding: 40px 48px 64px; }
+h1, h2, h3, h4 { color: var(--xs-color-brand); line-height: 1.35; margin: 0 0 12px; }
+h1 { font-size: 28px; letter-spacing: -0.01em; }
+h2 { font-size: 20px; margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--xs-color-border-subtle); }
+h3 { font-size: 16px; margin-top: 22px; }
+h4 { font-size: 14px; margin-top: 16px; }
+p { margin: 8px 0; }
+a { color: var(--xs-color-info); text-decoration: underline; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+code, .mono { font-family: var(--xs-typography-family-mono); font-size: 12.5px; }
+.eyebrow { font-family: var(--xs-typography-family-mono); font-size: 11px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--xs-color-text-tertiary); margin-bottom: 8px; }
+.watermark { position: sticky; top: 0; z-index: 5; padding: 10px 16px; text-align: center; font-weight: 700;
+  font-size: 13px; letter-spacing: 0.04em; color: var(--xs-color-warning);
+  background: var(--xs-color-warning-soft); border-bottom: 1px solid var(--xs-color-warning); }
+.is-sealed .watermark { color: var(--xs-color-success); background: var(--xs-color-success-soft);
+  border-bottom-color: var(--xs-color-success); }
+.cover { border: 1px solid var(--xs-color-border-subtle); border-radius: var(--xs-radius-lg);
+  padding: 28px 32px; margin-bottom: 24px; background: #fff; }
+.cover-top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: var(--xs-radius-pill); font-size: 12px;
+  font-weight: 600; border: 1px solid var(--xs-color-border-subtle); background: var(--xs-color-bg-subtle);
+  white-space: nowrap; }
+.badge-route { border-color: var(--xs-color-border); }
+.badge-warn { color: var(--xs-color-warning); background: var(--xs-color-warning-soft); border-color: var(--xs-color-warning); }
+.badge-ok { color: var(--xs-color-success); background: var(--xs-color-success-soft); border-color: var(--xs-color-success); }
+.badge-danger { color: var(--xs-color-danger); background: var(--xs-color-danger-soft); border-color: var(--xs-color-danger); }
+.badge-info { color: var(--xs-color-info); background: var(--xs-color-info-soft); border-color: var(--xs-color-info); }
+.meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; margin-top: 16px; font-size: 13.5px; }
+.meta-grid dt { color: var(--xs-color-text-tertiary); font-size: 12px; }
+.meta-grid dd { margin: 0; font-weight: 500; }
+.disclaimer { margin-top: 16px; padding: 12px 14px; border-left: 3px solid var(--xs-color-warning);
+  background: var(--xs-color-warning-soft); font-size: 13px; border-radius: 0 var(--xs-radius-sm) var(--xs-radius-sm) 0; }
+.callout { padding: 12px 14px; border-left: 3px solid var(--xs-color-info); background: var(--xs-color-info-soft);
+  border-radius: 0 var(--xs-radius-sm) var(--xs-radius-sm) 0; font-size: 13.5px; margin: 10px 0; }
+.callout-danger { border-left-color: var(--xs-color-danger); background: var(--xs-color-danger-soft); }
+.callout-warn { border-left-color: var(--xs-color-warning); background: var(--xs-color-warning-soft); }
+.callout-success { border-left-color: var(--xs-color-success); background: var(--xs-color-success-soft); }
+.table-wrap { overflow-x: auto; margin: 10px 0 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { border: 1px solid var(--xs-color-border-subtle); padding: 7px 9px; text-align: left; vertical-align: top; }
+th { background: var(--xs-color-bg-subtle); font-weight: 600; font-size: 12px; color: var(--xs-color-text-secondary); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.nowrap { white-space: nowrap; }
+.small { font-size: 12.5px; color: var(--xs-color-text-secondary); }
+.muted { color: var(--xs-color-text-tertiary); }
+.cand-card { border: 1px solid var(--xs-color-border-subtle); border-radius: var(--xs-radius-md);
+  padding: 18px 20px; margin: 14px 0; break-inside: avoid-page; }
+.cand-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.cand-head h3 { margin: 0; }
+.kv { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 4px 12px; font-size: 13.5px; margin: 8px 0; }
+.kv dt { color: var(--xs-color-text-tertiary); }
+.kv dd { margin: 0; }
+ul, ol { margin: 6px 0 10px; padding-left: 22px; }
+li { margin: 3px 0; }
+blockquote { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--xs-color-border);
+  background: var(--xs-color-bg-subtle); color: var(--xs-color-text-secondary); font-size: 13px; white-space: pre-wrap; }
+.ref-item { border: 1px solid var(--xs-color-border-subtle); border-radius: var(--xs-radius-sm); padding: 10px 12px; margin: 8px 0; }
+.ref-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+.section-intro { color: var(--xs-color-text-secondary); font-size: 13.5px; margin-bottom: 8px; }
+.score { font-family: var(--xs-typography-family-mono); font-weight: 700; font-size: 18px; }
+.gap-high td { background: #fff8f7; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--xs-color-text-secondary); margin: 6px 0 12px; }
+.footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--xs-color-border-subtle);
+  font-size: 12px; color: var(--xs-color-text-tertiary); }
+.toc { columns: 2; column-gap: 32px; font-size: 13.5px; margin: 8px 0 12px; }
+.toc a { text-decoration: none; }
+@media (max-width: 760px) {
+  .report { padding: 20px 16px 40px; }
+  .meta-grid { grid-template-columns: 1fr; }
+  .kv { grid-template-columns: 1fr; }
+  .toc { columns: 1; }
+}
+@media print {
+  html, body { background: #fff; }
+  .report { max-width: none; padding: 0 8mm; }
+  .watermark { position: static; }
+  a { color: inherit; text-decoration: underline; }
+  .table-wrap { overflow: visible; }
+  table { font-size: 11px; }
+  h2 { break-after: avoid-page; }
+  .cand-card, .ref-item, tr { break-inside: avoid; }
+  .print-hint { display: none; }
+}
+</style>
+</head>
+<body class="xs-report{% if is_sealed %} is-sealed{% endif %}">
+<div class="watermark" role="note">{{ watermark }}{% if is_annotated %} · 批注派生版（不改原报告）{% endif %}</div>
+<main class="report">
+
+  <header class="cover" id="cover">
+    <div class="cover-top">
+      <div>
+        <div class="eyebrow">XIAOSU AI · SCHEME REVIEW REPORT · {{ kind | upper }}</div>
+        <h1>小塑 AI 方案评审报告</h1>
+        <p class="small">{{ requirement.code }} · {{ requirement.title }}</p>
+      </div>
+      <div style="text-align:right">
+        <span class="badge badge-route">{{ route_label }}</span>
+        <span class="badge {% if is_sealed %}badge-ok{% else %}badge-warn{% endif %}">{{ status_label }}</span>
+        {% if is_annotated %}<span class="badge badge-info">批注派生版</span>{% endif %}
+      </div>
+    </div>
+    <dl class="meta-grid">
+      <div><dt>方案版本</dt><dd>{{ version_label }}（v{{ version_no }}）</dd></div>
+      <div><dt>方案编号</dt><dd class="mono">{{ scheme_id }}</dd></div>
+      <div><dt>报告生成时间</dt><dd>{{ generated_at_display }}</dd></div>
+      <div><dt>模板版本</dt><dd>{{ template_version }}</dd></div>
+      <div><dt>需求基线</dt><dd>{{ baseline.version_label or ('v' ~ baseline.version_no) }} · 确认人 {{ baseline.confirmed_by_name or '—' }}</dd></div>
+      <div><dt>客户</dt><dd>{{ requirement.customer_name or '—' }}</dd></div>
+    </dl>
+    <div class="disclaimer"><strong>免责声明：</strong>{{ disclaimer }}</div>
+    {% if is_annotated %}
+    <div class="callout callout-warn">本文件为<strong>批注派生件</strong>（生成于 {{ annotation_generated_at_display }}），在已冻结报告正文末尾附批注区；不修改原报告正文、证据快照与内容哈希。</div>
+    {% endif %}
+    <div class="toc">
+      <a href="#summary">1. 结论摘要</a><br>
+      <a href="#baseline">2. 需求基线与匹配矩阵</a><br>
+      <a href="#rationale">3. 推荐理由与路线取舍</a><br>
+      <a href="#candidates">4. 候选详述</a><br>
+      <a href="#confidence">5. 可信度、风险与验证</a><br>
+      <a href="#cost">6. 成本与计价口径</a><br>
+      <a href="#references">7. 参考来源与证据快照</a><br>
+      <a href="#history">8. 审批、反馈与版本历史</a><br>
+      <a href="#annotations">9. 批注区（派生）</a>
+    </div>
+  </header>
+
+  <section id="summary">
+    <h2>1. 结论摘要</h2>
+    <p class="section-intro">本章节给出推荐路线、候选速览与总体结论；匹配度为加权覆盖率（0–100），不代表成功率或合规结论。</p>
+    <!-- 封面摘要 -->
+    <div class="callout"><strong>选路结论：</strong>{{ scheme.summary or '—' }}</div>
+    {% if not candidates %}
+    <div class="callout callout-danger">本方案未形成可评审候选（No-go / 证据不足）；无已封存交付内容。</div>
+    {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>排名</th><th>路线</th><th>候选</th><th class="num">匹配度</th><th>可信度</th><th class="num">关键缺口</th><th class="num">成本中值</th><th>状态</th></tr>
+        </thead>
+        <tbody>
+        {% for c in candidates %}
+          <tr>
+            <td class="num">{{ c.rank_no }}</td>
+            <td class="nowrap">{{ c.route_label }}</td>
+            <td><a href="#cand-{{ c.id }}">{{ c.title }}</a>{% if c.is_primary %} <span class="badge badge-info">首要候选</span>{% endif %}</td>
+            <td class="num"><span class="score">{{ '%.2f' | format(c.match_score or 0) }}</span></td>
+            <td>{{ {'high': '高', 'medium': '中', 'low': '低'}.get(c.confidence, c.confidence) }}</td>
+            <td class="num">{{ c.key_gaps | length }}</td>
+            <td class="num">{% if c.cost_view %}{{ c.cost_view.mid_display }} {{ c.cost_view.currency }}{% else %}—{% endif %}</td>
+            <td class="nowrap">{{ c.validation_status or '—' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="small">候选数：{{ candidates | length }}。{% if candidates | length == 1 %}证据仅支持 1 个候选，如实呈现，不凑数。{% endif %}{% if scheme.route_code == 'R2' %}全部 R2 候选均为同基体优化草案，预期改善待试配验证。{% endif %}{% if scheme.route_code == 'R3' %}全部 R3 候选为探索性线索，不可直接作为量产配方，不构成 FTO 或可商用结论。{% endif %}</p>
+    {% endif %}
+  </section>
+
+  <section id="baseline">
+    <h2>2. 需求基线与匹配矩阵</h2>
+    <dl class="kv">
+      <dt>需求编号/标题</dt><dd>{{ requirement.code }} · {{ requirement.title }}</dd>
+      <dt>客户</dt><dd>{{ requirement.customer_name or '—' }}</dd>
+      <dt>场景</dt><dd>{{ baseline.profile_json.scenario if baseline.profile_json and baseline.profile_json.scenario else '—' }}</dd>
+      <dt>应用标签</dt><dd>{{ (baseline.profile_json.application_tags or []) | join('、') if baseline.profile_json and baseline.profile_json.application_tags else '—' }}</dd>
+      <dt>单件重量 / 年产量</dt><dd>{{ baseline.profile_json.part_weight_g if baseline.profile_json and baseline.profile_json.part_weight_g is not none else '—' }} g / {{ baseline.profile_json.annual_volume if baseline.profile_json and baseline.profile_json.annual_volume is not none else '—' }} 件/年</dd>
+      <dt>基线版本</dt><dd>{{ baseline.version_label or ('v' ~ baseline.version_no) }} · 确认人 {{ baseline.confirmed_by_name or '—' }} · {{ baseline.confirmed_at or '—' }}</dd>
+    </dl>
+    <h3>2.1 已确认约束（共 {{ baseline_constraints | length }} 条）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>维度</th><th>属性</th><th>目标</th><th>优先级 / 门槛</th><th>测试条件</th><th>方法标准</th><th>权重</th></tr></thead>
+        <tbody>
+        {% for bc in baseline_constraints %}
+          <tr>
+            <td class="nowrap">{{ bc.id }}</td>
+            <td>{{ bc.dimension }}</td>
+            <td><span class="mono">{{ bc.property_code }}</span></td>
+            <td>{{ bc.operator }} {{ bc.target_text }}</td>
+            <td>{{ bc.priority_label }}{% if bc.is_gate %} · <span class="badge badge-warn">gate 门槛</span>{% endif %}</td>
+            <td>{{ bc.condition_text }}</td>
+            <td>{{ bc.test_standard or '—' }}</td>
+            <td class="num">{{ bc.weight if bc.weight is not none else '—' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">硬约束（hard）须逐项独立满足，任一失败、unknown 或不可比即不得进入 R1；合规/工艺等 gate 未满足不得进入 R2；目标/偏好与平均分不得抵消硬失败。R2 覆盖栏中带“预期”标记的满足项来自 Playbook 预期改善，尚未经试配验证。</div>
+    <h3>2.2 约束 × 候选匹配矩阵</h3>
+    {% if not candidates %}
+    <p class="muted">无可展示候选。</p>
+    {% endif %}
+    {% for c in candidates %}
+    <h4>{{ c.rank_no }}. {{ c.title }} <span class="badge badge-route">{{ c.route_label }}</span></h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>约束</th><th>属性与目标</th><th>权重</th><th>基础状态</th><th>判定</th><th>候选值 / 说明</th><th>缺口与条件差异</th></tr></thead>
+        <tbody>
+        {% for row in c.coverage_view %}
+          <tr class="{% if row.severity is defined and row.severity == 'high' %}gap-high{% endif %}">
+            <td>{{ row.constraint_id }}{% if row.is_gate %} <span class="badge badge-warn">gate</span>{% endif %}</td>
+            <td><span class="mono">{{ row.property_code }}</span><br>{{ row.operator }} {{ row.target_text }}</td>
+            <td class="num">{{ row.weight_display }}</td>
+            <td>{{ row.base_status_label }}</td>
+            <td>
+              {{ row.status_label }}{% if row.projected %} <span class="badge badge-info">预期</span>{% endif %}
+            </td>
+            <td>
+              {% if row.product_value is not none %}{{ row.product_value }} {{ row.product_unit }}{% endif %}
+              {% if row.condition_text and row.condition_text != '—' %}<div class="small">条件：{{ row.condition_text }}</div>{% endif %}
+              {% if row.reason %}<div class="small">{{ row.reason }}</div>{% endif %}
+              {% if row.note %}<div class="small"><strong>注：</strong>{{ row.note }}</div>{% endif %}
+            </td>
+            <td>
+              {% if row.gap %}<div>{{ row.gap }}</div>{% endif %}
+              {% if row.condition_diff %}<div class="small">条件差异：{{ row.condition_diff }}</div>{% endif %}
+              {% if not row.gap and not row.condition_diff %}—{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endfor %}
+  </section>
+
+  <section id="rationale">
+    <h2>3. 推荐理由与路线取舍</h2>
+    <div class="callout"><strong>选路依据：</strong>{{ scheme.summary or '—' }}</div>
+    <p class="small">路由顺序不可跳过产品库：先 R1（全部 hard 满足的现有产品，不生成配方）→ 无 R1 时 R2（通过 gate 的同基体优化）→ 仅当无 R1 且无可用 R2 基体路径且经用户授权才进入 R3。以下为各候选的可审计推理摘要（需求 → 约束 → 候选取舍 → 证据 → 风险与验证），不包含模型私有思维链。</p>
+    {% for c in candidates %}
+    <div class="cand-card">
+      <div class="cand-head">
+        <h3>{{ c.rank_no }}. {{ c.title }}</h3>
+        <span class="badge badge-route">{{ c.route_label }}</span>
+      </div>
+      <p>{{ c.summary }}</p>
+      <p class="small">{{ c.reasoning_summary }}</p>
+      {% if c.rejected_playbooks %}
+      <div class="callout callout-warn"><strong>未应用的优化路径：</strong>{{ c.rejected_playbooks | join('；') }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+    {% if not candidates %}
+    <div class="callout callout-danger">未形成候选：{{ scheme.summary or '证据不足/No-go' }}</div>
+    {% endif %}
+  </section>
+
+  <section id="candidates">
+    <h2>4. 候选详述</h2>
+    <p class="section-intro">每个候选展示路线标签、产品/基体、配方或现有产品说明、工艺窗口、变更记录、预期效果、证据与缺口。未验证配方/工艺一律标注为草案或待试配；现有产品直推不改配方。</p>
+    {% for c in candidates %}
+    <article class="cand-card" id="cand-{{ c.id }}">
+      <div class="cand-head">
+        <h3>{{ c.rank_no }}. {{ c.title }}</h3>
+        <div>
+          <span class="badge badge-route">{{ c.route_label }}</span>
+          <span class="badge {% if c.confidence == 'high' %}badge-ok{% elif c.confidence == 'low' %}badge-danger{% else %}badge-warn{% endif %}">可信度：{{ {'high': '高', 'medium': '中', 'low': '低'}.get(c.confidence, c.confidence) }}</span>
+          <span class="badge">匹配度 {{ '%.2f' | format(c.match_score or 0) }} / 100</span>
+        </div>
+      </div>
+      <p>{{ c.summary }}</p>
+      {% if c.product_view %}
+      <h4>产品 / 基体信息</h4>
+      <dl class="kv">
+        <dt>牌号 / 名称</dt><dd>{{ c.product_view.grade_code }} · {{ c.product_view.name }}</dd>
+        <dt>供应商</dt><dd>{{ c.product_view.supplier or '—' }}</dd>
+        <dt>聚合物 / 基体</dt><dd>{{ c.product_view.polymer_code }} · base_polymer_id {{ c.product_view.base_polymer_id or '—' }}</dd>
+        <dt>颜色 / 增强</dt><dd>{{ c.product_view.color or '—' }} · {{ c.product_view.reinforcement or '—' }}</dd>
+        <dt>合规清单</dt><dd>{{ (c.product_view.compliance or []) | join('、') or '—' }}</dd>
+        <dt>产品状态</dt><dd>{{ c.product_view.status or '—' }} · v{{ c.product_view.version_no or '—' }}</dd>
+      </dl>
+      {% endif %}
+
+      <h4>4.{{ loop.index }}.1 配方 / 现有产品说明</h4>
+      {% if c.formula_view %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>组分代码</th><th>组分名称</th><th>角色</th><th class="num">质量分数（wt.%）</th><th class="num">变前（wt.%）</th><th>范围约束</th><th class="num">单价（CNY/kg）</th><th>价格有效期</th><th>来源 / 依据</th></tr></thead>
+          <tbody>
+          {% for comp in c.formula_view.components_view %}
+            <tr>
+              <td class="mono">{{ comp.component_code }}</td>
+              <td>{{ comp.component_name }}</td>
+              <td>{{ comp.role }}</td>
+              <td class="num">{{ comp.mass_display }}</td>
+              <td class="num">{{ '%.3f' | format(comp.old_mass_pct) if comp.get('old_mass_pct') is not none else '—' }}</td>
+              <td>{{ comp.range_display }}</td>
+              <td class="num">{{ comp.price_display }}</td>
+              <td class="nowrap">{{ comp.valid_until_display }}</td>
+              <td class="small">{{ comp.source or '—' }}{% if comp.notes %}<br>{{ comp.notes }}{% endif %}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><th colspan="3">合计（服务端独立计算）</th><th class="num">{{ c.formula_view.total_display }}%</th><th colspan="5">状态：{{ c.formula_view.status }} · 公式代码 {{ c.formula_view.formula_code }} · 版本 v{{ c.formula_view.version_no }}<br>基体锁定：base_polymer_id={{ c.formula_view.base_polymer_id }} · base_polymer_code={{ c.formula_view.base_polymer_code }} · product_id={{ c.formula_view.product_id }}</th></tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="small">{{ c.formula_view.name }}{% if c.formula_view.purpose %} · {{ c.formula_view.purpose }}{% endif %}。质量分数合计须落在 100%±0.1 容差内，且基体标识不得变化；超出容差或不满足基体锁定、组分上限的候选不进入推荐/封存。</p>
+      {% else %}
+      <div class="callout">{% if c.route_code == 'R1' %}现有产品直推：不生成新配方、不调整基体比例或工艺；{% if c.formula_view is not none %}未公开配方数据{% else %}产品目录未提供公开配方/工艺资料，以 TDS 与产品资料为准{% endif %}。{% elif c.route_code == 'R3' %}探索性候选：未生成配方，不输出精确配比或质量分数。{% else %}未生成配方（证据不足）。{% endif %}</div>
+      {% endif %}
+
+      <h4>4.{{ loop.index }}.2 工艺窗口</h4>
+      {% if c.process_view %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>工序</th><th>参数</th><th class="num">最小</th><th class="num">典型</th><th class="num">最大</th><th>单位</th><th>条件 / 适用性</th><th>依据来源</th><th>风险提示</th></tr></thead>
+          <tbody>
+          {% for row in c.process_view.rows_view %}
+            <tr>
+              <td>{{ row.stage }}</td>
+              <td>{{ row.param_name }} <span class="mono">({{ row.param_code }})</span></td>
+              <td class="num">{{ row.min_display }}</td>
+              <td class="num">{{ row.typ_display }}</td>
+              <td class="num">{{ row.max_display }}</td>
+              <td>{{ row.unit }}</td>
+              <td class="small">{{ row.condition_text }}{% if row.applicability_json %}；适用性：{{ row.applicability_json }}{% endif %}</td>
+              <td class="small">{% if row.source_asset_id %}资产 {{ row.source_asset_id }}（{{ row.status }}）{% else %}{{ row.status }}{% endif %}</td>
+              <td class="small">{{ row.risk_notes or '—' }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="small">窗口组：{{ c.process_view.window_group_id }} · 来源窗口组：{{ c.process_view.base_window_group_id or '—' }} · 参数须满足 min ≤ typ ≤ max 且带单位；设备/模具适配需工艺专家复核与试模验证，不输出跨设备通用的“黄金参数”。</p>
+      {% else %}
+      <div class="callout">{% if c.route_code == 'R1' %}现有产品未公开工艺窗口；建议向供应商确认并按来料批次验证。{% else %}未找到已发布工艺窗口，不编造参数；需工艺专家补充并复核。{% endif %}</div>
+      {% endif %}
+
+      <h4>4.{{ loop.index }}.3 变更记录（配方 / 工艺）</h4>
+      {% if c.changes_view %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>类型</th><th>对象</th><th>变更前 → 变更后</th><th>依据 / 机理假设</th><th>证据引用</th></tr></thead>
+          <tbody>
+          {% for ch in c.changes_view %}
+            <tr>
+              <td class="nowrap">{{ ch.kind_label }}</td>
+              <td>{% if ch.change_scope == 'process' %}{{ ch.stage }} / {{ ch.param_name }}（{{ ch.param_code }}）{% else %}{{ ch.component_name }}（<span class="mono">{{ ch.component_code }}</span>）{% endif %}</td>
+              <td>{{ ch.from_text }} → {{ ch.to_text }} {% if ch.change_scope == 'process' and ch.unit %}{{ ch.unit }}{% endif %}</td>
+              <td class="small">{{ ch.rationale or '—' }}{% if ch.playbook_id %}<br>Playbook {{ ch.playbook_id }} v{{ ch.playbook_version }}{% endif %}</td>
+              <td class="small">
+                {% if ch.evidence_ref_ids %}
+                  {% for r in ch.evidence_ref_ids %}<a href="evidence/{{ r.id }}">{{ r.asset_key }}@v{{ r.asset_version }}#{{ r.locator }}</a>{% if not loop.last %}；{% endif %}{% endfor %}
+                {% elif ch.evidence_asset_key %}{{ ch.evidence_asset_key }}@v{{ ch.evidence_asset_version or '?' }}{% else %}—{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="muted">无配方/工艺变更（现有产品直推或探索性候选未生成变更）。</p>
+      {% endif %}
+
+      <h4>4.{{ loop.index }}.4 预期效果（待验证）</h4>
+      {% if c.expected_effects_view %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>目标属性</th><th>预期状态</th><th>预期改善</th><th>适用条件</th><th>是否预计达成</th><th>说明</th></tr></thead>
+          <tbody>
+          {% for eff in c.expected_effects_view %}
+            <tr>
+              <td>{{ eff.label }}（<span class="mono">{{ eff.property_code }}</span>）</td>
+              <td>{{ eff.expected_status }}</td>
+              <td>{% if eff.delta_numeric is not none %}+{{ eff.delta_numeric }} {{ eff.unit }}{% elif eff.expected_value is not none %}{{ eff.expected_value }}{% else %}—{% endif %}</td>
+              <td>{{ eff.condition_text }}</td>
+              <td>{% if eff.projected_met %}<span class="badge badge-info">预计满足（待验证）</span>{% else %}<span class="badge badge-warn">仍待验证</span>{% endif %}</td>
+              <td class="small">{{ eff.note }} · Playbook {{ eff.playbook_id }} v{{ eff.playbook_version }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="small">预期改善来自版本化 Playbook 及已发布证据；仅当需求条件与 Playbook 适用条件一致时才计入“预期覆盖”，且一律标注待试配验证。</p>
+      {% else %}
+      <p class="muted">无预期改善项。</p>
+      {% endif %}
+
+      <h4>4.{{ loop.index }}.5 注意事项与验证计划</h4>
+      <div class="meta-grid">
+        <div>
+          <h4>注意事项 / 风险</h4>
+          <ul>{% for r in c.risks %}<li>{{ r }}</li>{% endfor %}</ul>
+        </div>
+        <div>
+          <h4>科学验证计划</h4>
+          <ul>{% for v in c.validation_plan %}<li>{{ v }}</li>{% endfor %}</ul>
+        </div>
+      </div>
+      {% if c.unchanged_constraints %}
+      <h4>保持不变 / 已满足约束</h4>
+      <ul class="small">{% for u in c.unchanged_constraints %}<li>{{ u }}</li>{% endfor %}</ul>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </section>
+
+  <section id="confidence">
+    <h2>5. 可信度、风险与验证</h2>
+    <p class="section-intro">可信度与匹配度分开计算：可信度反映证据覆盖、数据完整性与条件可比性，不随成本高低或平均分变化；匹配度不是成功率。</p>
+    {% for c in candidates %}
+    <div class="cand-card">
+      <div class="cand-head">
+        <h3>{{ c.rank_no }}. {{ c.title }}</h3>
+        <span class="badge">可信度：{{ {'high': '高', 'medium': '中', 'low': '低'}.get(c.confidence, c.confidence) }} · 关键缺口 {{ c.gap_count if c.gap_count is defined else (c.key_gaps_view | length) }} 项</span>
+      </div>
+      <h4>可信度依据</h4>
+      <ul>{% for r in c.confidence_reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+      <h4>关键缺口</h4>
+      {% if c.key_gaps_view %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>维度</th><th>属性</th><th>严重度</th><th>缺口说明</th></tr></thead>
+          <tbody>
+          {% for g in c.key_gaps_view %}
+            <tr>
+              <td>{{ g.dimension or '—' }}</td>
+              <td>{% if g.property_code %}<span class="mono">{{ g.property_code }}</span>{% else %}—{% endif %}</td>
+              <td>{{ g.severity_label or '—' }}</td>
+              <td>{{ g.reason or '—' }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="muted">无关键缺口。R2 候选的“预期改善”仍为待验证项，未列入缺口。</p>
+      {% endif %}
+      <h4>风险</h4>
+      <ul>{% for r in c.risks %}<li>{{ r }}</li>{% endfor %}</ul>
+      <h4>验证计划</h4>
+      <ol>{% for v in c.validation_plan %}<li>{{ v }}</li>{% endfor %}</ol>
+    </div>
+    {% endfor %}
+  </section>
+
+  <section id="cost">
+    <h2>6. 成本与计价口径</h2>
+    <p class="section-intro">成本一律以区间（含币种与口径）呈现，并披露假设；为演示估算，不构成供应商报价或保证价。缺失关键价格时显示假设与缺口；无任何可用价格时显示“待报价/无法估算”。</p>
+    {% for c in candidates %}
+    <div class="cand-card">
+      <div class="cand-head">
+        <h3>{{ c.rank_no }}. {{ c.title }}</h3>
+        {% if c.cost_view %}
+        <span class="badge">区间 {{ c.cost_view.min_display }}–{{ c.cost_view.max_display }} {{ c.cost_view.currency }} · 中值 {{ c.cost_view.mid_display }} {{ c.cost_view.currency }}</span>
+        {% else %}
+        <span class="badge badge-warn">待报价 / 无法估算</span>
+        {% endif %}
+      </div>
+      {% if c.cost_view %}
+      <dl class="kv">
+        <dt>币种 / 含税口径</dt><dd>{{ c.cost_view.currency }} · {% if c.cost_view.tax_included is sameas true %}含税{% elif c.cost_view.tax_included is sameas false %}未税{% else %}口径未注明{% endif %}</dd>
+        <dt>成本区间</dt><dd>{{ c.cost_view.min_display }} – {{ c.cost_view.max_display }} {{ c.cost_view.currency }}/件（中值 {{ c.cost_view.mid_display }}）</dd>
+        <dt>估算性质</dt><dd>演示估算（非报价、非保证价）；来源：{{ c.cost_view.basis.source or 'R2 配方组分单价 + 加工费假设' }}</dd>
+      </dl>
+      {% if c.cost_view.breakdown_view %}
+      <h4>成本构成（按组分）</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>组分</th><th class="num">质量分数（%）</th><th class="num">单价（{{ c.cost_view.currency }}/kg）</th><th>价格状态</th><th>有效期</th><th class="num">材料成本（元/件）</th></tr></thead>
+          <tbody>
+          {% for b in c.cost_view.breakdown_view %}
+            <tr>
+              <td>{{ b.component_name }}（<span class="mono">{{ b.component_code }}</span>）</td>
+              <td class="num">{{ '%.3f' | format(b.mass_pct or 0) }}</td>
+              <td class="num">{{ b.price_display }}</td>
+              <td>{{ b.price_status }}</td>
+              <td>{{ b.price_valid_until or '—' }}</td>
+              <td class="num">{{ b.cost_display }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+      {% if c.cost_view.basis.assumptions %}
+      <h4>成本假设与口径</h4>
+      <ul class="small">{% for a in c.cost_view.basis.assumptions %}<li>{{ a }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if c.cost_view.basis.disclaimer %}<p class="small"><strong>{{ c.cost_view.basis.disclaimer }}</strong></p>{% endif %}
+      {% else %}
+      <div class="callout callout-warn">无可用价格依据或缺少单件重量，成本显示为“待报价/无法估算”，不编造单点成本；请补充组分单价、价格有效期与 part_weight_g 后重算。</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+
+  <section id="references">
+    <h2>7. 参考来源与证据快照</h2>
+    <p class="section-intro">引用标识采用 asset@version#locator；每条引用保存原文片段快照、引用哈希与获取时间。点击“证据页/快照”查看本地留存的原文快照与不可达原因；外部链接仅允许 http/https，在新标签打开。共 {{ evidence_total }} 条引用。</p>
+    {% for c in candidates %}
+    <h3>{{ c.rank_no }}. {{ c.title }}（{{ c.evidence_view | length }} 条）</h3>
+    {% if not c.evidence_view %}
+    <p class="muted">该候选无可引用证据（不展示空链接/伪造引用）。</p>
+    {% endif %}
+    {% for ev in c.evidence_view %}
+    <div class="ref-item" id="ref-{{ ev.id }}">
+      <div class="ref-head">
+        <span class="badge">{{ ev.level_label or ev.evidence_level }}</span>
+        <code class="mono">{{ ev.asset_ref }}</code>
+        <a href="{{ ev.view_href }}">证据页 / 原文快照</a>
+        {% if ev.safe_url %}<a href="{{ ev.safe_url }}" target="_blank" rel="noopener noreferrer">原始来源（新标签）</a>{% endif %}
+        <span class="small">置信度：{{ ev.confidence }} · 抓取时间：{{ ev.captured_at_display }}</span>
+      </div>
+      <div><strong>主张：</strong>{{ ev.claim }}</div>
+      <blockquote>{{ ev.quote }}</blockquote>
+      <div class="small">资产：{{ ev.asset.title if ev.asset else '—' }}（{{ ev.asset_type_label or '—' }}，v{{ ev.asset.version_no if ev.asset else '—' }}，许可：{{ ev.asset.license if ev.asset and ev.asset.license else '未注明' }}）· 定位：{{ ev.locator }} · 引用哈希：<span class="mono">{{ ev.quote_hash }}</span></div>
+    </div>
+    {% endfor %}
+    {% endfor %}
+  </section>
+
+  <section id="history">
+    <h2>8. 审批、反馈与版本历史</h2>
+    <h3>8.1 审批记录（G0/G1/G2）</h3>
+    {% if approvals %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>门禁</th><th>决定</th><th>评审人 / 角色</th><th>意见（含批准范围）</th><th>时间</th></tr></thead>
+        <tbody>
+        {% for a in approvals %}
+          <tr>
+            <td>{{ a.gate_label or a.gate }}</td>
+            <td>{% if a.decision == 'approved' %}<span class="badge badge-ok">通过</span>{% else %}<span class="badge badge-danger">退回</span>{% endif %}</td>
+            <td>{{ a.actor_name or a.actor_id or '—' }}{% if a.actor_role %} / {{ a.actor_role }}{% endif %}</td>
+            <td>{{ a.comment or '—' }}</td>
+            <td class="nowrap">{{ a.created_at_display }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted">尚无审批记录（草案阶段）。G1 方向确认与 G2 工程复核均通过后方可封存。</p>
+    {% endif %}
+    <h3>8.2 反馈与分诊</h3>
+    {% if feedback %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>提交人</th><th>评分</th><th>分类 / 路由</th><th>反馈内容</th><th>新方案 / 新基线</th></tr></thead>
+        <tbody>
+        {% for f in feedback %}
+          <tr>
+            <td class="nowrap">{{ f.created_at_display }}</td>
+            <td>{{ f.actor_name or f.actor_id or '—' }}</td>
+            <td>{{ f.rating if f.rating is not none else '—' }}</td>
+            <td>{{ f.classification }}{% if f.route_to %}<br><span class="small">{{ f.route_to }}</span>{% endif %}</td>
+            <td>{{ f.comment or '—' }}{% if f.trial_result %}<div class="small">试验结果：{{ f.trial_result }}</div>{% endif %}</td>
+            <td class="small">{% if f.new_scheme_id %}方案 {{ f.new_scheme_id }}{% else %}—{% endif %}{% if f.new_baseline_id %}<br>基线 {{ f.new_baseline_id }}{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted">尚无反馈记录。</p>
+    {% endif %}
+    <h3>8.3 方案版本历史</h3>
+    {% if versions %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>版本</th><th>路线</th><th>状态</th><th>创建时间</th><th>封存时间</th><th>说明</th></tr></thead>
+        <tbody>
+        {% for v in versions %}
+          <tr>
+            <td class="nowrap">v{{ v.version_no }}.0{% if v.is_current %} <span class="badge badge-info">当前</span>{% endif %}</td>
+            <td>{{ v.route_code or '—' }}</td>
+            <td>{{ v.status_label }}</td>
+            <td class="nowrap">{{ v.created_at_display }}</td>
+            <td class="nowrap">{{ v.sealed_at_display }}</td>
+            <td class="small">{% if v.parent_scheme_id %}父版本 {{ v.parent_scheme_id }}{% else %}首版{% endif %}{% if v.superseded_by_id %}；已被 {{ v.superseded_by_id }} 替代{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+    <p class="small">封存后候选、证据、报告与审批记录冻结，任何修订/反馈/试验回写创建新版本并关联旧版；历史封存报告与证据只读可回看，不被新版本覆盖。</p>
+  </section>
+
+  <section id="annotations">
+    <h2>9. 批注区（派生，不改封存正文）</h2>
+    {% if is_annotated %}
+    <p class="section-intro">以下批注来自独立批注表，仅在本派生 HTML 中追加显示；不修改原报告正文、证据快照与内容哈希。</p>
+    {% if annotations %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>作者</th><th>锚点</th><th>批注内容</th><th>时间</th></tr></thead>
+        <tbody>
+        {% for a in annotations %}
+          <tr>
+            <td>{{ a.author_name or '—' }}</td>
+            <td>{{ a.anchor or '—' }}</td>
+            <td>{{ a.comment }}</td>
+            <td class="nowrap">{{ a.created_at_display }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted">尚无批注。</p>
+    {% endif %}
+    {% else %}
+    <p class="muted">批注为独立派生数据；通过带批注的派生报告或方案详情查看（当前存在 {{ annotations | length }} 条批注）。</p>
+    {% endif %}
+  </section>
+
+  <footer class="footer">
+    <div>小塑 AI · 方案评审报告 · {{ requirement.code }} · {{ version_label }} · {{ status_label }} · 模板 {{ template_version }} · 生成于 {{ generated_at_display }}</div>
+    <div>报告内容哈希以服务端 ReportArtifact 记录为准（封存后不可变）；本文件自包含、无外部脚本/字体/网络依赖，可离线阅读与打印。{{ disclaimer }}</div>
+    <div>受控访问：报告通过服务端生成的访问令牌与方案版本绑定；请勿在无授权范围外传播。批注派生件不改变原报告内容哈希。</div>
+  </footer>
+</main>
+</body>
+</html>

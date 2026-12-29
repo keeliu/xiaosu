@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "title": "小塑 AI 工作台",
+    "description": "面向塑料材料方案工作的 DSH 插件：在对话之外打开六模块工作台（首页、客户管理、需求及方案管理、知识库管理、基础资料、系统配置），完成需求澄清、G0 基线确认、R1 现有产品推荐 / R2 同基体优化 / R3 库外探索、G1/G2 人工评审与证据报告；并提供只读数据查询工具。支持本地降级模式，WeKnora 或模型未配置时显式标注，不伪造证据。",
+    "detail": "docs/DETAIL.md"
+  },
+  "panel.label": "小塑 AI",
+  "workbench.title": "小塑 AI 工作台",
+  "workbench.subtitle": "需求澄清、方案匹配与证据报告",
+  "workbench.loading": "正在加载工作台…",
+  "workbench.unavailable": "领域服务暂不可用，请先启动后端服务",
+  "common.retry": "重试",
+  "nav.home": "首页",
+  "nav.customers": "客户管理",
+  "nav.requirements": "需求及方案管理",
+  "nav.knowledge": "知识库管理",
+  "nav.masterData": "基础资料",
+  "nav.settings": "系统配置",
+  "tool.dashboard": "查询工作台数据助手",
+  "tool.lookup": "查询客户、需求、产品或知识资产",
+  "tool.scheme": "查看方案、版本或匹配预览",
+  "tool.knowledgeSearch": "检索已发布知识证据"
+}

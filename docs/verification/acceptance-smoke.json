@@ -1,0 +1,430 @@
+{
+  "generatedAt": "2026-12-29T06:30:05.536937+00:00",
+  "mode": "TestClient + fresh seeded temp data (XIAOSU_ENV=test, sqlite)",
+  "boundary": "验证领域服务 HTTP 契约与业务链路；不替代真实 WeKnora/LLM/OCR/S3/Celery/IdP 环境验收，也不包含浏览器端交互（见 ui-verification.json）。",
+  "total": 70,
+  "passed": 70,
+  "failed": 0,
+  "results": [
+    {
+      "section": "platform",
+      "name": "领域服务存活 /healthz",
+      "ok": true,
+      "detail": "{\"status\":\"ok\",\"service\":\"xiaosu-domain\",\"version\":\"0.1.0\",\"env\":\"test\",\"mode\":\"demo\",\"demo_auth\":true}"
+    },
+    {
+      "section": "platform",
+      "name": "/readyz 返回依赖检查并如实标注 WeKnora/LLM 未配置",
+      "ok": true,
+      "detail": "{\"status\": \"ready\", \"service\": \"xiaosu-domain\", \"version\": \"0.1.0\", \"checks\": {\"database\": {\"ok\": true, \"message\": \"ok\"}, \"storage\": {\"ok\": true, \"message\": \"ok\"}, \"job_runner\": {\"ok\": true, \"backend\": \"thread\", \"message\": \"可替换 JobRunner 已就绪\"}, \"weknora\": {\"configured\": false, \"status\": \"not_configured\", \"note\": \"未配置 WeKnora；默认使用本地已发布证据并显式标注降级\"}, \"llm\": {\"configured\": false, \"mode\": \"guided\"}}, \"degraded\": false}"
+    },
+    {
+      "section": "platform",
+      "name": "管理员身份与六项导航",
+      "ok": true,
+      "detail": "{\"nav\": [\"首页\", \"客户管理\", \"需求及方案管理\", \"知识库管理\", \"基础资料\", \"系统配置\"], \"role\": \"admin\"}"
+    },
+    {
+      "section": "platform",
+      "name": "只读访客系统配置导航不可见、无写权限",
+      "ok": true,
+      "detail": "{\"nav\": [\"首页\", \"客户管理\", \"需求及方案管理\", \"知识库管理\", \"基础资料\", \"系统配置\"], \"permissions\": [\"assistant.query\", \"customers.read\", \"dashboard.read\", \"knowledge.read\", \"master_data.read\", \"memory.read\", \"notifications.read\", \"requirements.read\", \"schemes.read\"]}"
+    },
+    {
+      "section": "platform",
+      "name": "非管理员读取/写入系统配置 403",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "platform",
+      "name": "访客创建客户/需求 403",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "customer",
+      "name": "录入助手解析文本为草稿（不自动写客户）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "section": "customer",
+      "name": "草稿阶段客户总数未变",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "section": "customer",
+      "name": "确认草稿创建客户（销售可写）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "customer",
+      "name": "重复信用代码 409 DUPLICATE_USCC 且带已存在客户",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "customer",
+      "name": "重复 USCC 错误指向已有客户",
+      "ok": true,
+      "detail": "DUPLICATE_USCC"
+    },
+    {
+      "section": "customer",
+      "name": "重复确认同一草稿 409",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "customer",
+      "name": "客户列表返回待跟进标记并支持待跟进筛选",
+      "ok": true,
+      "detail": "{\"all\": 6, \"pending\": 1}"
+    },
+    {
+      "section": "requirement",
+      "name": "创建需求（编号/草稿态/进度 0）",
+      "ok": true,
+      "detail": "REQ-0248"
+    },
+    {
+      "section": "requirement",
+      "name": "上传图片与 Word 附件并解析",
+      "ok": true,
+      "detail": "{\"img\": 200, \"docx\": 200}"
+    },
+    {
+      "section": "requirement",
+      "name": "附件签名 URL 可取回原件",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "section": "requirement",
+      "name": "附件无 token 不可访问 403",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "requirement",
+      "name": "分析需求：状态澄清中，≤3 个缺口，裸词不写默认阈值",
+      "ok": true,
+      "detail": "[{\"id\": \"q-identity\", \"field\": \"identity.material_name\", \"dimension\": \"物料身份\", \"question\": \"物料身份：是否指定牌号/通用名，还是由产品库匹配？\", \"hint\": \"如：PA66-GF30；若暂无指定可选“由产品库匹配（不指定）”。\", \"options\": [\"由产品库匹配（不指定）\", \"指定牌号/通用名（请填写）\", \"不知道/请推荐\"], \"blocking\": true, \"priority\": \"blocking\", \"property_code\": \"identity.material_name\", \"status\": \"open\", \"answer\": null, \"answered_at\": null, \"verification\": \"身份线索需在匹配/验证阶段确认；不构成材料结论\", \"note\": \"\"}, {\"id\": \"q-flame\", \"field\": \"constraints.ul94\", \"dimension\": \"阻燃\", \"question\": \"阻燃要求：需要什么 UL 94 等级、在什么试样厚度下测试？\", \"hint\": \"请同时给出等级与厚度，如：V-0, 1.5mm；只有“防火”或只给等级都不构成硬约束。\", \"options\": [\"V-0,"
+    },
+    {
+      "section": "requirement",
+      "name": "多轮澄清（每轮 ≤3 问）回答后无阻断缺口",
+      "ok": true,
+      "detail": "{\"rounds\": 2, \"open\": []}"
+    },
+    {
+      "section": "requirement",
+      "name": "对话轮次记录 AgentRun/消息",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "section": "requirement",
+      "name": "未解决冲突时 G0 被阻断 409 BASELINE_BLOCKED（不静默覆盖）",
+      "ok": true,
+      "detail": "{\"type\":\"https://xiaosu.local/problems/baseline-blocked\",\"title\":\"存在阻断级缺口或未解决冲突，暂不能确认 G0 基线\",\"status\":409,\"code\":\"BASELINE_BLOCKED\",\"message\":\"存在阻断级缺口或未解决冲突，暂不能确认 G0 基线\",\"detail\":\"存在阻断级缺口或未解决冲突，暂不能确认 "
+    },
+    {
+      "section": "requirement",
+      "name": "冲突经用户明确选择“以最新值为准”后解决",
+      "ok": true,
+      "detail": "{\"conflicts\": [\"conflict-color-1\"]}"
+    },
+    {
+      "section": "requirement",
+      "name": "G0 确认生成基线（版本/约束/已冻结）",
+      "ok": true,
+      "detail": "{\"version\": 1, \"constraints\": 7}"
+    },
+    {
+      "section": "requirement",
+      "name": "质检角色不能 G0（按权限矩阵 403）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "requirement",
+      "name": "按基线生成方案版本（候选/路线/成本/证据/草案报告）",
+      "ok": true,
+      "detail": "{\"route\": \"R2\", \"cands\": 3}"
+    },
+    {
+      "section": "requirement",
+      "name": "候选含匹配分/成本区间/证据引用/缺口/配方与工艺",
+      "ok": true,
+      "detail": "[[\"id\", \"rank_no\", \"route_code\", \"product_id\", \"title\", \"summary\", \"match_score\", \"confidence\", \"confidence_reasons\", \"key_gaps\", \"gap_count\", \"changes\", \"mechanism\", \"unchanged_constraints\", \"expected_effects\", \"risks\", \"validation_plan\", \"coverage_matrix\", \"reasoning_summary\", \"cost\", \"cost_min\", \"cost_max\", \"cost_mid\", \"cost_currency\", \"product\", \"formula\", \"process_window\", \"evidence\", \"is_primary\", \"formula_status\", \"validation_status\", \"score_basis\"]]"
+    },
+    {
+      "section": "requirement",
+      "name": "方案生成已写审计/Agent 运行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "requirement",
+      "name": "G1 工程师批准 → awaiting_g2",
+      "ok": true,
+      "detail": "{\"id\":\"bd11f5e8-d6e7-48b7-933e-8a681d8f1042\",\"requirement_id\":\"08e5de15-211b-460c-9cbc-32280484041a\",\"baseline_id\":\"2ebbe4d4-8457-418a-9d97-60b0afc4b716\",\"version_no\":1,\"version_label\":\"v1.0\",\"parent_"
+    },
+    {
+      "section": "requirement",
+      "name": "G2 前报告为草案、不可封存",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "requirement",
+      "name": "G2 工艺批准 → 封存并渲染封存版报告",
+      "ok": true,
+      "detail": "sealed"
+    },
+    {
+      "section": "requirement",
+      "name": "封存报告可打开（CSP、章节、免责声明、审批/证据）",
+      "ok": true,
+      "detail": "{\"status\": 200, \"len\": 117305}"
+    },
+    {
+      "section": "requirement",
+      "name": "封存报告内容哈希与详情一致（sha256 冻结）",
+      "ok": true,
+      "detail": "{\"expected\": \"268278e8d9826c8149c00e50f5ad8c000315ffa1c66b3180a7263ca63f825275\", \"actual\": \"268278e8d9826c8149c00e50f5ad8c000315ffa1c66b3180a7263ca63f825275\"}"
+    },
+    {
+      "section": "requirement",
+      "name": "证据页可打开并展示摘录/定位/等级/哈希",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "section": "requirement",
+      "name": "封存后 G1/G2 重复审批被拒绝 409",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "requirement",
+      "name": "需求进入已交付并记录当前方案",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "requirement",
+      "name": "V2 vs V1 差异对比返回版本与候选变化",
+      "ok": true,
+      "detail": "[\"scheme\", \"against\", \"baseline_changed\", \"baseline\", \"route_changed\", \"status_changed\", \"candidate_changes\", \"added\", \"removed\", \"modified\", \"summary\"]"
+    },
+    {
+      "section": "r3",
+      "name": "种子需求 REQ-0244 处于证据不足待授权",
+      "ok": true,
+      "detail": "needs_evidence"
+    },
+    {
+      "section": "r3",
+      "name": "未授权 R3 生成被拒绝 409 EXTERNAL_AUTHORIZATION_REQUIRED 且需求不变",
+      "ok": true,
+      "detail": "{\"type\":\"https://xiaosu.local/problems/external-authorization-required\",\"title\":\"需授权库外探索\",\"status\":409,\"code\":\"EXTERNAL_AUTHORIZATION_REQUIRED\",\"message\":\"进入 R3 库外探索需用户明确授权\",\"detail\":\"无 R1 全满足产品且无可用 R"
+    },
+    {
+      "section": "r3",
+      "name": "显式授权后可生成 R3 探索方案（候选带探索性声明）",
+      "ok": true,
+      "detail": "{\"cands\": 3, \"route\": \"R3\"}"
+    },
+    {
+      "section": "feedback",
+      "name": "IMPROVE_PROPERTY 识别并生成同基体 R2 新版本",
+      "ok": true,
+      "detail": "{\"route\": \"optimizing\", \"next\": \"new_version_created\"}"
+    },
+    {
+      "section": "feedback",
+      "name": "新版本锁定原基体、父版本正确、保留原封存方案",
+      "ok": true,
+      "detail": "{\"v\": 2, \"route\": \"R2\"}"
+    },
+    {
+      "section": "feedback",
+      "name": "反馈记录已保存且写入审计",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "feedback",
+      "name": "REQUIREMENT_CHANGE 未确认：仅影响分析，不写基线/版本",
+      "ok": true,
+      "detail": "confirm_baseline_change"
+    },
+    {
+      "section": "feedback",
+      "name": "确认需求变更：新建基线并生成新方案版本",
+      "ok": true,
+      "detail": "{\"baseline\": \"c5ff130b-1857-4632-acaf-ef2b2646e689\", \"scheme\": \"09fc3e85-5f2b-4e0d-ac87-34435e9417ad\"}"
+    },
+    {
+      "section": "feedback",
+      "name": "访客不可提交反馈 403",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "knowledge",
+      "name": "上传知识文档并解析片段",
+      "ok": true,
+      "detail": "pending_review"
+    },
+    {
+      "section": "knowledge",
+      "name": "跳过审核直接发布被拒绝 409",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "knowledge",
+      "name": "审核通过并发布（本地证据，WeKnora 未配置时降级标注）",
+      "ok": true,
+      "detail": "{\"approve\": 200, \"publish\": 200}"
+    },
+    {
+      "section": "knowledge",
+      "name": "新发布知识可被检索命中并返回定位/引用",
+      "ok": true,
+      "detail": "{\"engine\": \"local\", \"degraded\": true, \"hits\": [\"accept-note\", \"accept-note\"]}"
+    },
+    {
+      "section": "knowledge",
+      "name": "召回评测可运行并给出 Recall@5/引用准确率/P95",
+      "ok": true,
+      "detail": "{\"total_cases\": 30, \"recall_at_5\": 1.0, \"citation_accuracy\": 1.0, \"no_answer_rate\": 0.0, \"p95_latency_ms\": 22.3}"
+    },
+    {
+      "section": "knowledge",
+      "name": "只读角色不能运行评测 403",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "knowledge",
+      "name": "知识概览返回同步/检索/降级状态",
+      "ok": true,
+      "detail": "[\"counts\", \"total\", \"expiring_60d\", \"expiring_30d\", \"sync_counts\", \"sync_status_counts\", \"weknora\", \"connection\", \"eval_summary\", \"eval\", \"demo_mode\", \"degraded\", \"degraded_reason\", \"generated_at\"]"
+    },
+    {
+      "section": "import",
+      "name": "产品导入预检返回行级校验/去重/合规划分",
+      "ok": true,
+      "detail": "{\"status\": \"precheck\", \"rows_total\": null, \"stats\": {\"total\": 5, \"processed\": 0, \"success\": 0, \"created\": 0, \"updated\": 0, \"duplicate\": 0, \"compliance_failed\": 0, \"pending_confirmation\": 0, \"errors\": 0}}"
+    },
+    {
+      "section": "import",
+      "name": "提交导入并产出回执（新建/重复/合规失败计数）",
+      "ok": true,
+      "detail": "{\"total\": 5, \"processed\": 5, \"success\": 2, \"created\": 2, \"updated\": 0, \"duplicate\": 1, \"compliance_failed\": 1, \"pending_confirmation\": 1, \"errors\": 0}"
+    },
+    {
+      "section": "import",
+      "name": "导入回执可下载/读取",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "section": "import",
+      "name": "重复提交（无幂等键）被拒绝或安全处理",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "import",
+      "name": "访客不可提交导入 403",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "governance",
+      "name": "保存配置：密钥不回显、仅返回掩码、版本递增",
+      "ok": true,
+      "detail": "{\"status\": 200, \"ver\": 2, \"masked\": \"••••••••7654\"}"
+    },
+    {
+      "section": "governance",
+      "name": "旧版本号写入 409 VERSION_CONFLICT",
+      "ok": true,
+      "detail": "{\"type\":\"https://xiaosu.local/problems/version-conflict\",\"title\":\"配置已被更新，当前版本为 2，请刷新后重试\",\"status\":409,\"code\":\"VERSION_CONFLICT\",\"message\":\"配置已被更新，当前版本"
+    },
+    {
+      "section": "governance",
+      "name": "审计查询可用且自审计（audit.query）",
+      "ok": true,
+      "detail": "{\"total\": 55}"
+    },
+    {
+      "section": "governance",
+      "name": "审计导出 CSV 可用",
+      "ok": true,
+      "detail": "{\"status\": 200, \"len\": 34818}"
+    },
+    {
+      "section": "governance",
+      "name": "工程师/销售不可读审计 403",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "governance",
+      "name": "定时任务列表含演示任务",
+      "ok": true,
+      "detail": "[null, null, null, null, null, null]"
+    },
+    {
+      "section": "governance",
+      "name": "手工运行定时任务：success/warning 且记录耗时与触发人",
+      "ok": true,
+      "detail": "{\"status\": \"succeeded\", \"trigger\": \"manual\", \"duration_ms\": 5}"
+    },
+    {
+      "section": "governance",
+      "name": "非管理员运行定时任务 403",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "governance",
+      "name": "通知中心可读取",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "section": "errors",
+      "name": "不存在的方案 404 Problem Details（code/message/trace_id）",
+      "ok": true,
+      "detail": "{\"type\":\"https://xiaosu.local/problems/not-found\",\"title\":\"方案 不存在：not-a-real-scheme\",\"status\":404,\"code\":\"NOT_FOUND\",\"message\":\"方案 不存在：not-a-real-sche"
+    },
+    {
+      "section": "errors",
+      "name": "空标题 422 字段级校验",
+      "ok": true,
+      "detail": "{\"type\":\"https://xiaosu.local/problems/validation-error\",\"title\":\"需求信息校验失败\",\"status\":422,\"code\":\"VALIDATION_ERROR\",\"message\":\"需求信息校验失败\",\"detail\":\"需求信息"
+    },
+    {
+      "section": "errors",
+      "name": "只读访客不能生成方案 403",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "section": "errors",
+      "name": "降级状态如实返回（WeKnora 未配置 / LLM guided）",
+      "ok": true,
+      "detail": "{\"database\": {\"ok\": true, \"message\": \"ok\"}, \"storage\": {\"ok\": true, \"message\": \"ok\"}, \"job_runner\": {\"ok\": true, \"backend\": \"thread\", \"message\": \"可替换 JobRunner 已就绪\"}, \"weknora\": {\"configured\": false, \"status\": \"not_configured\", \"note\": \"未配置 WeKnora；默认使用本地已发布证据并显式标注降级\"}, \"llm\": {\"configured\": false, \"mode\": \"guided\"}}"
+    }
+  ]
+}

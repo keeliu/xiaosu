@@ -1,0 +1,663 @@
+{
+  "schemaVersion": "1.0",
+  "document": "design-decisions",
+  "version": "5.0.0",
+  "designVersion": "5.0.0",
+  "currentVersion": "5.0.0",
+  "date": "2026-12-27",
+  "status": "accepted",
+  "prdVersion": "5.0",
+  "tokenSource": "设计规范/design-tokens.json",
+  "designSpec": "设计规范/xiaoshu-ai-design.md",
+  "evidenceIndex": "设计规范/design-evidence.json",
+  "implementationGuide": "docs/design/design-system.md",
+  "versioning": {
+    "scheme": "设计版本与 PRD 主版本对齐（v5.0 → 5.0.0）；令牌 schema 版本独立（schemaVersion 1.2）。",
+    "changePolicy": "任何颜色、字体、间距、圆角、布局、导航顺序或组件状态的新增/修改，必须新增决策记录或修订既有决策、提升版本号、写明影响范围与评审人，并同步更新设计令牌、正文、证据索引与验收清单；未确认的风格不得伪装为原规范。",
+    "reviewers": [
+      "产品负责人",
+      "设计系统负责人",
+      "前端负责人",
+      "可访问性评审"
+    ],
+    "supersedeRule": "新决策通过 id 与 supersedes 字段指向被替代决策；被替代项保留历史，不删除。"
+  },
+  "decisions": [
+    {
+      "id": "DD-001",
+      "title": "一级导航固定为顶部六模块，取消左侧一级导航",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.4", "§6.6", "§6.9", "§4.4.1"],
+      "context": "PRD 要求六模块在 DSH 插件内严格按固定顺序排列；旧版存在左侧一级导航的冲突实现。",
+      "decision": "navigationPlacement=top；顶部菜单高 64px 固定、横贯工作台；六项严格为 首页 → 客户管理 → 需求及方案管理 → 知识库管理 → 基础资料 → 系统配置；系统配置 adminOnly=true 但序列位置不变；任何角色不得重排或藏进左侧栏。",
+      "alternatives": [
+        {
+          "option": "左侧一级导航",
+          "rejectedBecause": "PRD §6.4 明确取消；会与 DSH 宿主侧栏及报告阅读宽度冲突，压缩主内容区。"
+        },
+        {
+          "option": "顶部 + 左侧混合导航",
+          "rejectedBecause": "两套一级入口造成当前位置歧义，违反“任何角色不得重排/隐藏模块”的验收口径。"
+        }
+      ],
+      "rationale": [
+        "桌面工作台横向空间充足，顶部导航让主内容区横跨容器，便于并排对照需求、物性、配方与证据。",
+        "固定顺序 + 浅灰底/黑色底标/加粗的当前态，无需把所有导航项做成黑色实心按钮，保持每屏一个黑色主按钮。"
+      ],
+      "consequences": "1024px 只读走查与 1280px 六模块完整可见；768–959px 允许次要入口进“更多”或横向滚动，但首页与当前模块必须可见；不得回退为左侧栏。",
+      "affectedTokens": [
+        "navigationPlacement",
+        "primaryNavItems",
+        "components.navigation",
+        "layout.topNavHeight",
+        "layout.pageHeaderHeight"
+      ],
+      "verification": "各视口检查六项顺序与标签；管理员/非管理员可见性差异；当前模块高亮；点击后保留顶部菜单。"
+    },
+    {
+      "id": "DD-002",
+      "title": "v5.0 仅交付浅色主题，不做自动反色",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.1", "§6.4", "§6.8"],
+      "context": "无小塑真实工作台深色截图，无深色语义色验证；宿主可能强制深色。",
+      "decision": "theme.supported 仅 [light]；不随操作系统自动切换；不对全站使用 CSS filter 反色；若宿主强制深色，保留浅色表面或单独立项复评，并说明降级。",
+      "alternatives": [
+        {
+          "option": "同时交付浅色 + 深色",
+          "rejectedBecause": "无深色证据；语义色、阴影、焦点环在深色下需重新做对比度与视觉验证，v5.0 范围不允许。"
+        },
+        {
+          "option": "用 CSS filter 自动反色",
+          "rejectedBecause": "会破坏品牌黑、语义红绿蓝与图表辨识，导致对比度不可控。"
+        }
+      ],
+      "rationale": [
+        "REF-001 是浅色页面，白/浅灰约占 62.5%。",
+        "浅色是 PRD 唯一承诺主题；强行深色会制造“已支持”的假象。"
+      ],
+      "consequences": "theme、color 组仅提供浅色值；验收不包含深色主题；宿主强制深色时必须单独立项并提升规范版本。",
+      "affectedTokens": ["theme", "color", "shadow", "components"],
+      "verification": "检查页面无 prefers-color-scheme 自动反色逻辑；强制深色宿主下文字仍可读并有说明。"
+    },
+    {
+      "id": "DD-003",
+      "title": "主按钮黑底白字，一屏一个",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.2", "§6.4", "§6.5", "§6.9"],
+      "context": "工作台主操作需要在黑白主色中拥有最高视觉权重；绿色/蓝色对比度不足以承载白底小字或主按钮文字。",
+      "decision": "主按钮使用 brand #141414 底 + textInverse #FFFFFF，hover #000000；每屏最多一个；主操作在右；选中导航项与筛选胶囊复用黑底白字语义但不得作为按钮堆叠。",
+      "alternatives": [
+        {
+          "option": "绿色主按钮（#00B24C / #00753A）",
+          "rejectedBecause": "绿色在 PRD 中是成功/匹配语义，做主按钮会与状态语义混淆；#00B24C 对白 2.81:1，不适合作小字；#00753A 虽达 5.82:1，但会削弱“黑白为主、蓝绿强调 ≤3%”的基调。"
+        },
+        {
+          "option": "钴蓝主按钮",
+          "rejectedBecause": "#0076FD 对白 4.19:1 低于 4.5:1，反白文字对比度也不足；且蓝色保留给链接/焦点/图表语义。"
+        }
+      ],
+      "rationale": [
+        "REF-001 选中态为近黑 #141414 + 白字；主按钮延续该语言最稳。",
+        "黑白主按钮可在浅灰底、白卡、彩色状态徽标之间保持唯一主行动层级。"
+      ],
+      "consequences": "页面只允许一个 primary 按钮；危险操作不抢占主按钮语义，使用红色 danger 并二次确认；辅助动作用 secondary/ghost。",
+      "affectedTokens": [
+        "components.button.primary",
+        "components.button.secondary",
+        "components.button.danger",
+        "color.brand",
+        "color.brandHover"
+      ],
+      "verification": "逐页计数 primary 按钮（≤1）；键盘焦点可见；主操作位于表单/对话框右侧。"
+    },
+    {
+      "id": "DD-004",
+      "title": "绿色/蓝色只作强调；正文成功/链接使用更深文字色",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.2", "§6.7"],
+      "context": "PRD 明确白底上 #00B24C 与 #0076FD 对比度不足 4.5:1；同时又把 cobalt 列为“链接悬停”用色。",
+      "decision": "accent #00B24C、cobalt #0076FD 仅作图形、细线、图表、焦点环（2px）、选中描边、引用高亮与悬停下划线；正文成功文字用 accentText #00753A（5.82:1），正文信息/链接用 info #0066CC（5.57:1）。链接悬停文字保持 #0066CC，cobalt 只用于悬停下划线/装饰线（DD-004 解决 PRD 内部张力）。",
+      "alternatives": [
+        {
+          "option": "链接悬停文字直接改 #0076FD",
+          "rejectedBecause": "4.19:1 < 4.5:1，违反 §6.7 正文/交互文字 ≥4.5:1；悬停是高频交互态。"
+        },
+        {
+          "option": "状态与链接全部用黑色",
+          "rejectedBecause": "失去 PRD“蓝/绿语义强调 ≤3%”的辨识与图表区分，也削弱成功/信息语义。"
+        }
+      ],
+      "rationale": [
+        "同时满足 PRD 的对比度底线与蓝绿语义强调。",
+        "悬停下划线改 cobalt 保留“cobalt 参与链接悬停”的设计意图，同时不降低文字对比度。"
+      ],
+      "consequences": "color.accent 与 color.cobalt 不可用于白底正文；color.linkHover 与 color.link 同值；新增 linkHoverDecoration。",
+      "affectedTokens": [
+        "color.accent",
+        "color.accentText",
+        "color.cobalt",
+        "color.info",
+        "color.link",
+        "color.linkHover",
+        "color.linkHoverDecoration",
+        "focus.ringColor"
+      ],
+      "verification": "对比度审计（design-evidence.json contrastAudit）；静态检查不得出现白底小字直接用 accent/cobalt 的场景。"
+    },
+    {
+      "id": "DD-005",
+      "title": "状态双编码：文字 + 图标/形状 + 颜色，不单靠颜色",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.1", "§6.5", "§6.7"],
+      "context": "业务用户需要在长任务、证据不足、部分满足、被驳回等状态中快速判断下一步；色觉差异用户不能只靠红绿。",
+      "decision": "所有状态徽标、候选匹配度、可信度、风险/合规提示、表单错误与 Toast 必须同时具备：可读文字标签 + 图标/形状/描边差异 + 语义色；不得用平均分或单一颜色表达硬门槛失败；匹配度与可信度附口径说明，不写“成功率/概率”。",
+      "alternatives": [
+        {
+          "option": "只用颜色圆点或色块",
+          "rejectedBecause": "违反 WCAG 1.4.1；在打印、色弱、灰度截图中不可辨。"
+        },
+        {
+          "option": "只靠文字、不用颜色",
+          "rejectedBecause": "高密度表格与候选卡中扫视效率低，且不符合 PRD 绿/蓝语义强调。"
+        }
+      ],
+      "rationale": [
+        "PRD 明确要求“已确认、假设、待验证、无匹配、被驳回用文字+形状/色双重编码”。",
+        "证据等级、缺口数、验证建议与成本口径对工程决策比“好看的分数”更重要。"
+      ],
+      "consequences": "badge/credibility/cautionTag 必须带 label 或 icon；候选卡 A/B/C 同时用排名文字与描边；表格状态列不能只放色点；Toast 使用图标 + 文案。",
+      "affectedTokens": [
+        "components.badge",
+        "components.domain.credibility",
+        "components.domain.matchScore",
+        "components.domain.cautionTag",
+        "components.notice",
+        "components.toast"
+      ],
+      "verification": "灰度截图检查状态仍可区分；键盘/读屏可读到状态文本；硬门槛失败在视觉与文字上均独立呈现。"
+    },
+    {
+      "id": "DD-006",
+      "title": "HTML 报告沿用同一套令牌与视觉语言，不另造配色",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.2", "§6.7", "§4.4.4"],
+      "context": "报告由服务端模板/模型返回 HTML 生成，在默认浏览器、应用内预览、下载与批注层中被阅读；需要与工作台同源且可打印。",
+      "decision": "报告纸面白底（bgPage）、近黑粗体标题、细边卡片（borderSubtle）、蓝绿仅作语义强调；版心最大 960px、正文 16/28、max 78ch；右侧可附 320px 证据/批注栏；封面可用 40px 显示字号与 16px 圆角；print 隐藏导航/助手但保留引用文本与版本；不采用深色大屏或营销式封面。",
+      "alternatives": [
+        {
+          "option": "报告独立视觉体系（深色/品牌海报风）",
+          "rejectedBecause": "与工作台认知割裂，打印成本高，且 PRD 要求“同一套 token 的白纸、黑标题、细边、蓝绿语义强调”。"
+        },
+        {
+          "option": "直接把工作台页面打印为报告",
+          "rejectedBecause": "工作台含导航、助手、筛选等界面噪声；报告需独立结构（封面、摘要、候选、证据、风险、成本、验证计划）。"
+        }
+      ],
+      "rationale": [
+        "同一令牌让界面、报告、批注层颜色/字号/间距可逐项对齐，验收可机器检查。",
+        "白纸黑字细边适合长文阅读、打印与证据归档。"
+      ],
+      "consequences": "报告 HTML 必须内联同一变量清单（或等价静态值），不得引入新色；打印样式隐藏 chrome、保留引用与版本；证据锚点使用 cobaltSoft 高亮。",
+      "affectedTokens": [
+        "components.report",
+        "chart",
+        "layout.reportMaxWidth",
+        "layout.reportEvidenceWidth",
+        "color.cobaltSoft",
+        "color.cobalt"
+      ],
+      "verification": "报告与工作台同屏对比（色值/字号一致）；打印预览保留版本与引用；evidence rail 与锚点高亮可定位。"
+    },
+    {
+      "id": "DD-007",
+      "title": "间距采用 4px 基准，8px 为常用步进",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.3", "§6.1"],
+      "context": "PRD §6.1 的“8px 间距基准”是工程化推断旧表述，§6.3 明确规定“4px 基准；4/8/12/16/20/24/32/40/48/64”。",
+      "decision": "以 §6.3 为准：4px 基准与完整阶梯；8px 为最常用步进；组件内边距/行列间距从该阶梯取值，不新增 2px/6px/10px 等非阶梯值（1px 边框、2px 焦点偏移除外）。",
+      "alternatives": [
+        {
+          "option": "8px 基准",
+          "rejectedBecause": "无法表达 PRD 列出的 4/12/20 步进（8px 基准外仍会出现半格），且与 §6.3 明文冲突。"
+        },
+        {
+          "option": "允许任意像素自由间距",
+          "rejectedBecause": "会破坏节奏与一致性，验收无法机器检查。"
+        }
+      ],
+      "rationale": [
+        "4px 基准同时覆盖紧凑控件（8px/12px）与宽松版式（24–64px）。",
+        "PRD §6.3 是更具体、更晚出现的规范正文。"
+      ],
+      "consequences": "spacing 组不包含 2px/6px；卡片内边距取 20 或 24；区段间距 24–32；桌面栅格 12 列/24px gutter/32px 安全边距。",
+      "affectedTokens": ["spacing", "layout.gridGutter", "layout.pageSafeX", "layout.sectionGapMin", "layout.sectionGapMax"],
+      "verification": "抽查页面 margin/padding 均为 spacing 阶梯值或允许的例外（1px 边框、2px 焦点/描边）。"
+    },
+    {
+      "id": "DD-008",
+      "title": "控件边界使用 #8A8A8A，borderSubtle 只做装饰细边",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.2", "§6.5"],
+      "context": "PRD §6.5 写“次按钮白底/浅灰细边”，但 §6.2 又规定“控件边界需 3:1 非文本对比；卡片/表格分割仅为装饰细边”。实测 #E8E8E8 对白仅 1.23:1。",
+      "decision": "输入框、按钮、复选框等控件边界一律使用 border #8A8A8A（白底 3.45:1、浅灰底 3.17:1）；borderSubtle #E8E8E8 仅用于卡片/表格/分隔线等装饰边；toast 容器边界使用 border；输入 focus 使用 cobalt 描边 + 2px 焦点环。",
+      "alternatives": [
+        {
+          "option": "控件边界用 #E8E8E8",
+          "rejectedBecause": "1.23:1，不满足控件 3:1 非文本对比；与 §6.2 冲突。"
+        },
+        {
+          "option": "仅靠阴影/背景区分控件",
+          "rejectedBecause": "阴影浅，低视力用户与高对比/打印场景下边界不可辨。"
+        }
+      ],
+      "rationale": [
+        "无障碍优先于字面上的“浅灰细边”；“白卡细边”仍由 borderSubtle 承担，视觉语言不变。",
+        "3.45:1 的边界在浅色纸面上足够清晰但不喧宾夺主。"
+      ],
+      "consequences": "次按钮和输入框边框比卡片边更明显；这是有意的层级差异；disabled 控件边界可用 borderSubtle（禁用态不受对比度要求）。",
+      "affectedTokens": [
+        "color.border",
+        "color.borderSubtle",
+        "components.button.secondary.border",
+        "components.input.border",
+        "components.toast.border",
+        "components.table.container.border"
+      ],
+      "verification": "非文本对比审计；禁用态与可用态可区分；次级按钮不与卡片边框混淆。"
+    },
+    {
+      "id": "DD-009",
+      "title": "视觉高度可紧凑，热区不得小于 44×44px",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.3", "§6.5", "§6.7"],
+      "context": "桌面工程工作台信息密度高，但触控/运动障碍用户需要足够热区。",
+      "decision": "按钮默认高 36px、桌面紧凑 32px；输入 36–40px；图标按钮视觉 36px；pill 视觉 36px；tab 高 44px。所有可点击/触控目标通过 padding 或伪元素将实际热区扩展到 ≥44×44px；不可见热区不得重叠或侵入相邻操作。",
+      "alternatives": [
+        {
+          "option": "把视觉尺寸统一放大到 44px",
+          "rejectedBecause": "会让表格行操作、筛选条与顶栏过度臃肿，违背高密度工程工作台需求。"
+        },
+        {
+          "option": "只保证视觉尺寸，不扩展热区",
+          "rejectedBecause": "违反 PRD ≥44×44 热区要求，触控与运动障碍用户误触率高。"
+        }
+      ],
+      "rationale": "PRD 已给出“视觉 36/32 + 热区 44”的折中；通过透明扩展实现两者兼得。",
+      "consequences": "相邻图标按钮间距需保证热区不重叠（至少 4px 视觉间隙 + 热区边界处理）；表格行内“更多”菜单需 44px 热区。",
+      "affectedTokens": [
+        "touchTarget",
+        "components.button",
+        "components.iconButton",
+        "components.pill",
+        "components.tab",
+        "components.navigation.item"
+      ],
+      "verification": "DevTools 检查热区盒；键盘焦点轮廓覆盖视觉控件；移动/触控视口抽查。"
+    },
+    {
+      "id": "DD-010",
+      "title": "焦点环固定为 2px cobalt + 2px 偏移",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.2", "§6.5", "§6.7"],
+      "context": "黑色主按钮与浅灰选中态并存，若焦点环也用黑色会与选中/主按钮混淆；白底上 cobalt 对白 4.19:1（非文本 ≥3:1 通过）。",
+      "decision": "所有可交互元素在 :focus-visible 使用 2px solid cobalt 外环 + 2px 偏移（outline: var(--xs-focus-ring-width) var(--xs-focus-ring-style) var(--xs-focus-ring-color); outline-offset: var(--xs-focus-ring-offset)）；不使用 box-shadow 代替 outline 作为唯一焦点指示；焦点环叠加在浅灰/白/黑底上均可见。",
+      "alternatives": [
+        {
+          "option": "黑色焦点环",
+          "rejectedBecause": "与黑色主按钮、选中胶囊、当前导航底标混淆，焦点位置在深色控件上不可辨。"
+        },
+        {
+          "option": "仅浏览器默认焦点",
+          "rejectedBecause": "各浏览器样式不一致，在自定义控件上可能被重置丢失。"
+        }
+      ],
+      "rationale": "PRD 明确 2px cobalt + 2px 偏移；cobalt 与品牌黑形成稳定区分，且保留给“交互强调”语义。",
+      "consequences": "全局禁止 outline: none 且无替代；输入框 focus 同时显示 cobalt 边框与焦点环；对话框打开时焦点进入首个可操作元素，关闭后返回触发元素。",
+      "affectedTokens": ["focus", "components.button.focusRing", "components.input.focusRing", "components.card.interactive.focusRing"],
+      "verification": "Tab/Shift+Tab 走查六模块与报告；焦点在浅灰底、黑底、白卡上均清晰；200% 缩放下不被裁切。"
+    },
+    {
+      "id": "DD-011",
+      "title": "CSS 变量规范前缀 --xs-*，保留 PRD 字面量兼容别名",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.8", "§6.2"],
+      "context": "PRD §6.8 要求 CSS 变量由 camelCase 转 kebab-case 生成，§6.2 使用 --color-brand 等无前缀字面量；Client 计划统一 --xs-* 前缀以避免与 DSH 宿主样式冲突。",
+      "decision": "规范变量 = '--xs-' + 路径各段 kebab-case（如 color.brand → --xs-color-brand，spacing.16 → --xs-spacing-16，layout.topNavHeight → --xs-layout-top-nav-height）；cssVariables 同时发射无前缀兼容别名（--color-brand → var(--xs-color-brand) 等全部 185 个）；cssAliases 记录映射。新代码、报告、批注层统一用 --xs-*；无前缀别名只用于兼容 PRD §6.2 字面量与旧模板。组件令牌不单独发射变量，其值引用 --xs-*。",
+      "alternatives": [
+        {
+          "option": "只用无前缀 --color-*",
+          "rejectedBecause": "与 DSH 宿主及未来插件存在命名冲突风险；Client 已计划 --xs-*。"
+        },
+        {
+          "option": "只用 --xs-*，不提供别名",
+          "rejectedBecause": "PRD §6.2 明示 --color-brand 等名字，报告模板或验收检查可能直接引用；别名零成本兼容。"
+        }
+      ],
+      "rationale": "同一份令牌、两种可预测命名：构建可一次遍历 cssVariables 输出全部变量；别名值恒为 var(--xs-*)，保持单一真源。",
+      "consequences": "cssPrefix='xs-'；cssVariables 共 370 项（185 规范 + 185 别名）；任何未列入清单的变量名均视为未定义，禁止手写；旧版遗留变量名不得回流。",
+      "affectedTokens": ["cssPrefix", "cssVariables", "cssAliases"],
+      "verification": "构建脚本遍历 cssVariables；静态检查所有 var(--...) 均能在清单中解析；禁止任何未定义/旧版变量名。"
+    },
+    {
+      "id": "DD-012",
+      "title": "派生状态软底色与交互态色值：浅底深字、逐项对比度校验",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.2", "§6.5", "§6.7"],
+      "context": "PRD 只给出 success/warning/danger/info 深色文字与 accentSoft/cobaltSoft，未给出 warning/danger/info 的软底色、按下态与危险按钮 hover/active。徽标要求“浅底深字”。",
+      "decision": "补齐 successSoft=#E9F8EF（与 accentSoft 同值）、warningSoft=#FFF4E5、dangerSoft=#FCEDEC、infoSoft=#EAF4FF（与 cobaltSoft 同值）、bgPressed=#ECECEC、overlay=rgba(20,20,20,0.48)、dangerHover=#B22F29、dangerActive=#9B2823。全部软底与同色深字组合 ≥4.5:1；全部作为推断值记录在证据索引 PV-01 待验证。",
+      "alternatives": [
+        {
+          "option": "只做描边 + 白底徽标",
+          "rejectedBecause": "PRD 明确“浅底深字带图标/文字”；描边徽标在表格高密度区辨识弱。"
+        },
+        {
+          "option": "使用高饱和底色 + 白字",
+          "rejectedBecause": "在浅色纸面上视觉噪声过大，且与 85% 白/浅灰、≤3% 强调色的比例冲突。"
+        }
+      ],
+      "rationale": "软底色保持低噪声，深色文字保证对比度；与 accentSoft/cobaltSoft 同值减少新色相，避免调色板膨胀。",
+      "consequences": "新增强调色仅限同一色相的浅/深变化；不引入紫色、橙色主题或新色相；不可将 warningSoft 等软底当作正文背景承载长文（仅用于徽标/提示）。",
+      "affectedTokens": [
+        "color.successSoft",
+        "color.warningSoft",
+        "color.dangerSoft",
+        "color.infoSoft",
+        "color.bgPressed",
+        "color.overlay",
+        "color.dangerHover",
+        "color.dangerActive"
+      ],
+      "verification": "contrastAudit 全部通过；灰度截图/可用性测试（PV-01）确认语义识别。"
+    },
+    {
+      "id": "DD-013",
+      "title": "字体：Inter + 系统中文回退、等宽数字、报告正文 16/28",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.1", "§6.3", "§6.7"],
+      "context": "PRD 指定字体栈与阶梯；无品牌专有字体、无授权第三方字体；数值需要等宽并右对齐；报告需要舒适长文阅读。",
+      "decision": "字体族完全采用 PRD 栈：sans = Inter → PingFang SC → Microsoft YaHei → Noto Sans SC → Segoe UI → sans-serif；mono = JetBrains Mono → Cascadia Code → Consolas → monospace。基础阶梯：caption 12/18、body 14/22、cardTitle 16/24/600、H1 24/32/700、display 32/40/700、报告封面 40/48/700。组件角色补齐：eyebrow 11/16/600 等宽大写、badge 12/18/500、version 12/18/500 等宽、tableHeader 13/20/600、label 14/20/500、navItem 14/20/500/700、kpiValue 32/40/700 等宽、reportBody 16/28、dialogTitle 20/28/700、drawerTitle 18/26/700。",
+      "alternatives": [
+        {
+          "option": "引入品牌商业字体或 Google Fonts CDN",
+          "rejectedBecause": "PRD 禁止未授权商业字体；外部 CDN 带来可用性/隐私/离线风险；无品牌字体证据。"
+        },
+        {
+          "option": "所有数字都用 sans",
+          "rejectedBecause": "配方百分数、测试值、成本、ID、版本号需要等宽对齐，便于纵向比较与审计。"
+        },
+        {
+          "option": "报告正文沿用 14/22",
+          "rejectedBecause": "960px 版心与 78ch 上限下，16/28 更适合长文阅读与打印；PRD 要求报告正文约 32–40 中文字/行。"
+        }
+      ],
+      "rationale": "Inter/JetBrains Mono 均为开源字体，可按许可证自托管；未随包提供时回退系统字体仍保持层级；等宽数字满足工程数值阅读。",
+      "consequences": "自托管字体须附带许可证；不使用 font-display: block 隐藏文本；数字与单位间不换行；正文最小 14px、辅助最小 12px；页面不连续跳级。",
+      "affectedTokens": ["typography", "components.report.bodyFontSize", "components.table.numericFontFamily", "components.kpi.value"],
+      "verification": "检查字体加载无第三方未授权源；抽查字号/行高/字重；表格数值右对齐且等宽；数字与单位不拆行。"
+    },
+    {
+      "id": "DD-014",
+      "title": "导航当前态 = 浅灰底 + 3px 黑色底标 + 加粗；系统配置仅管理员可见",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.4", "§6.9"],
+      "context": "顶部六模块若全部做成黑色实心按钮，会与“每屏一个黑色主按钮”冲突且视觉过重。",
+      "decision": "当前模块：bgSubtle 底（#F5F5F5）+ 3px brand 底部标记 + textPrimary 加粗（700）；未选：textSecondary，hover 时浅灰底 + textPrimary；图标 16px 线性。系统配置仅 adminOnly=true 角色可见，但仍在序列第 6 位；其他角色不得看到占位或重排。",
+      "alternatives": [
+        {
+          "option": "黑色实心胶囊表示当前项",
+          "rejectedBecause": "与主按钮/选中筛选器争夺黑色强调，多个黑色块并列显得拥挤；PRD 明确不要“全部项目做成黑色实心按钮”。"
+        },
+        {
+          "option": "蓝色下划线表示当前项",
+          "rejectedBecause": "PRD 指定 3px 黑色底部标记；蓝色保留给焦点/选中描边与信息语义。"
+        }
+      ],
+      "rationale": "浅灰底 + 黑色底标在白色顶栏上清晰、克制；加粗提供非颜色线索。",
+      "consequences": "顶栏 64px 固定；页头（面包屑/eyebrow + H1 + 说明 + 右侧唯一主操作）下移到主内容区顶部 56px；首屏标题区不超过 160px。",
+      "affectedTokens": [
+        "components.navigation",
+        "components.navigation.itemActive",
+        "primaryNavItems",
+        "layout.topNavHeight",
+        "layout.pageHeaderHeight",
+        "layout.pageHeaderMaxHeight"
+      ],
+      "verification": "管理员/普通用户导航截图；顺序与高亮正确；当前项同时有底色、底标与字重差异。"
+    },
+    {
+      "id": "DD-015",
+      "title": "响应式按 1280/960/768/390 分层；快捷入口可收起、一级模块不变左栏",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.4", "§6.6", "§6.9"],
+      "context": "DSH 插件在桌面为主，但存在 1024 宽屏、窄桌面与应急查看场景；PRD 明确不承诺完整手机端配置。",
+      "decision": "≥1280：主区 + 可选 360px 助手/证据栏，六模块全部可见；960–1279：助手改右侧抽屉，六模块仍完整可点；768–959：内容单栏，次要入口可收进“更多”，首页与当前模块必须可见；<768：单列查看/应急，顶部菜单可横向滚动，保留当前项，不改成左侧栏；390 为最小走查宽度，320 仅用于 200% 缩放内容不丢失检查。首页 KPI ≥1280 三列、可 3×2，窄一些折 2 列；宽表容器内横向滚动并保留首列。",
+      "alternatives": [
+        {
+          "option": "窄屏折叠为汉堡菜单 + 左侧抽屉导航",
+          "rejectedBecause": "PRD 明确“不得把一级模块改成左侧栏”；左侧抽屉仍是左栏形态，且会遮住当前上下文。"
+        },
+        {
+          "option": "为手机做完整配置界面",
+          "rejectedBecause": "无移动端证据，PRD 只承诺单列查看/应急；完整导入/配方/配置需桌面端。"
+        }
+      ],
+      "rationale": "按证据强度分级承诺；保持一级模块序列与当前位置可见，比隐藏更利于长任务中的定位。",
+      "consequences": "断点仅作 JS/文档常量；CSS 媒体查询写死像素值（与断点一致）；“更多”菜单项按原顺序排列；横向滚动时保留当前项可见；窄屏不承诺项在验收说明/帮助中明确。",
+      "affectedTokens": ["breakpoints", "layout", "components.navigation.overflowMenu", "components.kpi.grid", "components.table.firstColumnSticky"],
+      "verification": "1440/1280/1024/390 视口走查；768/959 边界检查“更多”/滚动；320px 200% 缩放；无整页双滚动条。"
+    },
+    {
+      "id": "DD-016",
+      "title": "对话框/抽屉尺寸与关闭行为：轻量 480、宽对话框 720–960、抽屉 360–520",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.5", "§6.6", "§6.9"],
+      "context": "新增需求对话框需承载上传、对话、Agent 结构化结果与 HTML 预览；客户录入助手/导入向导用抽屉；复杂表单与批注用 360–520px 抽屉。",
+      "decision": "轻量确认弹窗 480px；新增需求宽对话框 720–960px（默认 840px，max-height calc(100vh - 96px)）；360px 助手 / 360–520px 抽屉 / 320px 报告证据栏；默认一个时刻最多一层模态遮罩；Esc 关闭、关闭后焦点返回触发元素；未保存表单阻止误关；默认点击遮罩不关闭（closeOnOverlay=false）；打开时角色=dialog、aria-modal=true、焦点陷阱。",
+      "alternatives": [
+        {
+          "option": "新增需求做成整页表单",
+          "rejectedBecause": "PRD 明确要求在工作台对话界面之上打开居中模态，保留上下文与草稿。"
+        },
+        {
+          "option": "点击遮罩即关闭所有弹窗",
+          "rejectedBecause": "容易丢失上传/输入草稿；PRD 要求未保存表单阻止误关。"
+        }
+      ],
+      "rationale": "尺寸覆盖 PRD 全部区间；默认值让内容密度与可读性平衡；防误关保护长对话与表单。",
+      "consequences": "对话框 footer 取消在左、主操作在右；页面/对话框主操作每屏仅一个；抽屉宽度按内容在 360–520 间选择，证据栏固定 320；窄屏抽屉 max-width calc(100vw - 32px) 或全宽。",
+      "affectedTokens": ["components.dialog", "components.drawer", "layout.dialogWidthConfirm", "layout.dialogWidthWideMin", "layout.dialogWidthWide", "layout.dialogWidthWideMax", "layout.drawerWidthMin", "layout.drawerWidthMax"],
+      "verification": "Esc/遮罩/关闭按钮/焦点陷阱/焦点返回；未保存草稿提示；一次仅一层遮罩。"
+    },
+    {
+      "id": "DD-017",
+      "title": "危险操作使用红色按钮 + 二次确认，不占用黑色主按钮",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.5", "§6.6"],
+      "context": "归档、合并、删除、停用、撤回发布等不可逆或高风险操作需要与普通主操作明显区分，并防止误触。",
+      "decision": "危险操作按钮使用 danger #C7362F（hover #B22F29、active #9B2823）+ 反白文字；必须二次确认；确认弹窗说明不可逆范围，必要时输入对象名称或勾选确认；不可逆操作的主按钮在右侧且为 danger 风格（不因“每屏一个主按钮”而改成黑色）；已发布/封存对象不原地覆盖，修订产生新版本。",
+      "alternatives": [
+        {
+          "option": "危险操作也用黑色主按钮",
+          "rejectedBecause": "与普通主操作无法区分，误触代价高；PRD 明确“危险按钮红色并二次确认”。"
+        },
+        {
+          "option": "用绿色表示“安全”/红色表示“危险”二选一",
+          "rejectedBecause": "状态不能只靠颜色；按钮文字与确认说明必须写清动作与范围。"
+        }
+      ],
+      "rationale": "红色按钮 + 明确动词（如“归档客户”“撤回发布”）+ 二次确认，在颜色与文案两层防错。",
+      "consequences": "danger 按钮不与其他 primary 同时出现；禁用/加载态防止重复点击；完成后 Toast 说明结果与后续路径（如“已归档，历史方案保留只读”）。",
+      "affectedTokens": ["components.button.danger", "color.danger", "color.dangerHover", "color.dangerActive", "components.dialog"],
+      "verification": "危险流程走查：触发、二次确认、取消、完成、焦点返回；误触不会直接执行。"
+    },
+    {
+      "id": "DD-018",
+      "title": "报告打开与引用安全：默认浏览器/新标签、协议白名单、iframe 最小权限",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.7", "§6.9", "§4.4.4"],
+      "context": "报告为外部打开/内嵌预览/下载的独立 HTML；模型或外部来源可能带不可信链接或脚本。",
+      "decision": "生成后主按钮“打开 HTML 报告”经 DSH 受控 openExternal 或新标签在默认浏览器打开；保留应用内预览、下载、重新生成/版本入口；外部链接只允许 https:/http:（相对路径与 # 锚点允许），拒绝 javascript:/data:/vbscript:/file:，新标签加 rel=noopener noreferrer；应用内预览 iframe 必须经 MIME/HTML 白名单与净化，sandbox 不放宽同源权限，默认不运行脚本（按实现白名单）；证据不可达时显示本地快照片段与抓取时间，不伪造链接；批注不改已封存正文，导出带批注派生版本。",
+      "alternatives": [
+        {
+          "option": "工作台内直接 iframe 第三方页面/WeKnora 原页面",
+          "rejectedBecause": "PRD 禁止伪装第三方页面；WeKnora 可保留原样但需注明来源；内嵌第三方页面带来安全与样式失控。"
+        },
+        {
+          "option": "允许模型返回的任意 HTML/脚本直接执行",
+          "rejectedBecause": "XSS/数据外泄风险；PRD 要求沙箱与校验，校验失败显示原因并重试，不自动执行脚本。"
+        }
+      ],
+      "rationale": "默认浏览器提供完整报告阅读与打印能力；最小权限 iframe 兼顾快速预览与安全；本地快照保证证据可复核。",
+      "consequences": "报告 HTML 内需携带版本、封存状态与引用文本；链接失效不隐藏，展示原因；批注与正文分层存储；下载/导出保留版本。",
+      "affectedTokens": ["components.report.linkPolicy", "components.report.iframe", "components.report.citation", "components.report.evidenceAnchor"],
+      "verification": "校验失败场景显示原因与重试；危险协议被拒；外部链接带 rel；iframe 无同源/脚本权限；断网/失效链接有本地快照。"
+    },
+    {
+      "id": "DD-019",
+      "title": "组件实现：Radix 无障碍原语 + xs- 自有样式，组件令牌只作消费模式",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§7.1", "§6.5", "§6.8"],
+      "context": "技术栈建议 Radix UI 等无障碍基础组件 + 小塑自有设计令牌 CSS；需要统一类名前缀并避免第三方默认主题泄漏。",
+      "decision": "交互/焦点/弹层原语优先使用 Radix UI 等无障碍基础组件；视觉样式全部来自 xs- 前缀类（如 xs-btn xs-btn--primary、xs-table、xs-dialog、xs-drawer、xs-badge--warning）与 --xs-* 变量；组件令牌（components.*）不单独生成 CSS 变量，只作为组件样式/状态实现的消费模式，其值为全局变量引用或字面量；不得引入第三方主题色覆盖。",
+      "alternatives": [
+        {
+          "option": "直接使用第三方组件库默认主题",
+          "rejectedBecause": "会引入未列入令牌的颜色/圆角/阴影，破坏单一真源与验收。"
+        },
+        {
+          "option": "每个组件都手写全部交互逻辑",
+          "rejectedBecause": "焦点陷阱、ARIA、键盘导航重复造轮子，风险高。"
+        }
+      ],
+      "rationale": "原语负责无障碍行为，小塑负责视觉与业务状态；与 PRD 技术基线一致。",
+      "consequences": "类前缀固定 xs-；BEM 风格变体；状态用 data-state/aria-* 驱动；禁止裸 hex/rgb 与非令牌圆角；Storybook 或静态页覆盖全部状态。",
+      "affectedTokens": ["components", "meta.componentClassPrefix", "cssPrefix"],
+      "verification": "静态扫描 xs- 外无业务类名；无硬编码色值（除报告/图表按令牌生成）；组件状态矩阵齐全。"
+    },
+    {
+      "id": "DD-020",
+      "title": "模块路由与导航 id 约定：/、/customers、/requirements、/knowledge、/master-data、/settings",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§4.4.1", "§4.4.3", "§4.4.4", "§6.9"],
+      "context": "PRD 明示 /customers、/customers/new、/customers/:id、/requirements、/requirements/:id/solutions/:version；首页、知识库、基础资料、系统配置的模块路径未明示。",
+      "decision": "primaryNavItems 固定 id/标签/顺序/path/adminOnly：home 首页 / 1 false；customers 客户管理 /customers 2 false；requirements 需求及方案管理 /requirements 3 false；knowledge 知识库管理 /knowledge 4 false；masterData 基础资料 /master-data 5 false；settings 系统配置 /settings 6 true。Client 在 DSH 内使用 hash 路由（#/、#/customers、#/requirements、#/knowledge、#/master-data、#/settings），令牌 path 保持无 hash 规范形式；已与 lead 确认一致。",
+      "alternatives": [
+        {
+          "option": "使用 /base-data 或 /knowledge-base 等命名",
+          "rejectedBecause": "与已确认的 Client 路由不一致；/master-data 语义覆盖产品/物性/配方/工艺/专利五类主数据。"
+        },
+        {
+          "option": "把菜单路径直接写成 hash 形式",
+          "rejectedBecause": "路由实现（hash/history）不应写进设计令牌；path 表示模块规范地址，由 Client 适配。"
+        }
+      ],
+      "rationale": "导航项需要稳定 id 与规范 path 作为权限、路由与埋点契约；既有 PRD 路径全部复用。",
+      "consequences": "任何菜单重排/路径变更须更新 primaryNavItems、路由与验收；adminOnly 仅控制可见性，不改变顺序；深链（如 #/requirements/:id/solutions/:version）需可刷新恢复。",
+      "affectedTokens": ["primaryNavItems", "navigationPlacement"],
+      "verification": "逐项点击一级菜单到达对应页面并高亮；深链刷新；普通用户无系统配置入口且顺序不塌缩。"
+    },
+    {
+      "id": "DD-021",
+      "title": "Toast 成功/提示 2–4 秒自动消失，错误不自动消失",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.5", "§6.7"],
+      "context": "短反馈需要不打断工作；错误信息必须允许用户读完并采取行动。",
+      "decision": "成功/信息类 Toast 展示 2000–4000ms 自动消失；错误 Toast 不自动消失，需手动关闭或完成重试；同时最多 3 条；位置右上（top-right），不遮挡主操作；role=status（普通）/role=alert（错误），aria-live 可读；不自动滚动、不弹窗骚扰。",
+      "alternatives": [
+        {
+          "option": "所有 Toast 统一 3 秒消失",
+          "rejectedBecause": "错误详情（原因/重试/人工路径）阅读时间不足；PRD 明确错误不自动消失。"
+        },
+        {
+          "option": "用模态弹窗承载所有反馈",
+          "rejectedBecause": "打断工作流；PRD 要求轻量反馈。"
+        }
+      ],
+      "rationale": "与 PRD 一致；同时限制最大条数避免堆叠遮挡。",
+      "consequences": "导入完成/失败、任务重试、保存结果等使用 Toast；需决策的冲突/审批用对话框或页面内提示，不用 Toast。",
+      "affectedTokens": ["components.toast", "motion", "zIndex.toast"],
+      "verification": "成功 Toast 2–4s 消失；错误保持到手动关闭；读屏可播报；多条不遮挡关键操作。"
+    },
+    {
+      "id": "DD-022",
+      "title": "z-index 分层固定：导航 100 / 抽屉 200 / 弹窗 300 / Toast 400 / 跳转链接 500",
+      "status": "accepted",
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdAnchors": ["§6.4", "§6.5", "§6.7"],
+      "context": "顶部导航固定、抽屉与弹窗可叠加、Toast 必须可读、跳转“跳到主内容”首次 Tab 可见；PRD 未给层级数值。",
+      "decision": "zIndex 组固定 base 0 / sticky 10 / nav 100 / drawer 200 / dialog 300 / toast 400 / skipLink 500；不用 9999 等魔法数；同一时刻只允许一层模态遮罩（抽屉与对话框不同时以模态叠加；若业务上需要，抽屉作为非模态背景保留）。",
+      "alternatives": [
+        {
+          "option": "使用 9999 等临时层级",
+          "rejectedBecause": "层级冲突不可追踪；Toast 可能被弹窗遮挡或反之。"
+        },
+        {
+          "option": "所有浮层同一层级",
+          "rejectedBecause": "无法保证 Toast 与焦点指示可见，易产生堆叠错乱。"
+        }
+      ],
+      "rationale": "固定阶梯可预测；skipLink 最高保证首次 Tab 可见；Toast 高于弹窗保证结果反馈不被遮住。",
+      "consequences": "浮层组件 z-index 只读令牌；页面内 sticky 表头用 sticky 10；不用负 z-index 藏元素。",
+      "affectedTokens": ["zIndex", "components.dialog.zIndex", "components.drawer.zIndex", "components.toast.zIndex"],
+      "verification": "弹窗打开时 Toast 仍可见；抽屉/弹窗/导航不互相穿透；首次 Tab 出现“跳到主内容”。"
+    }
+  ],
+  "history": [
+    {
+      "version": "5.0.0",
+      "date": "2026-12-27",
+      "prdVersion": "5.0",
+      "summary": "初始设计系统与令牌交付：浅色纸面、黑白主色、蓝绿语义强调、顶部六模块导航、组件令牌与六模块模板；建立 REF-001 / GAP-01～03 证据索引。",
+      "changes": [
+        "新增 design-tokens.json（schemaVersion 1.2，--xs-* 规范变量 + 无前缀兼容别名）。",
+        "新增 xiaoshu-ai-design.md、design-evidence.json、design-decisions.json 与 docs/design/design-system.md。",
+        "裁决 PRD 内部冲突：4px 间距基准、控件边界 3:1、链接悬停对比度、导航选中态。"
+      ],
+      "reviewers": ["产品负责人", "设计系统负责人", "前端负责人", "可访问性评审"],
+      "status": "accepted"
+    }
+  ]
+}

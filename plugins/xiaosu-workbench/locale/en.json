@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "title": "Xiaosu AI Workbench",
+    "description": "A DSH plugin for plastic-material solution work: opens a six-module workbench beside the conversation (Home, Customers, Requirements & Schemes, Knowledge, Master Data, Settings) for requirement clarification, G0 baseline confirmation, R1 catalog recommendation / R2 same-base-polymer optimization / R3 external exploration, human G1/G2 review and evidence reports, plus read-only data tools. Runs in a local degraded mode and marks WeKnora or LLM unavailability explicitly; it never fabricates evidence.",
+    "detail": "docs/DETAIL.md"
+  },
+  "panel.label": "Xiaosu AI",
+  "workbench.title": "Xiaosu AI Workbench",
+  "workbench.subtitle": "Requirement clarification, scheme matching and evidence reports",
+  "workbench.loading": "Loading the workbench…",
+  "workbench.unavailable": "The domain service is unavailable. Start the backend service first.",
+  "common.retry": "Retry",
+  "nav.home": "Home",
+  "nav.customers": "Customers",
+  "nav.requirements": "Requirements & schemes",
+  "nav.knowledge": "Knowledge",
+  "nav.masterData": "Master data",
+  "nav.settings": "Settings",
+  "tool.dashboard": "Query the workbench data assistant",
+  "tool.lookup": "Look up customers, requirements, products or knowledge assets",
+  "tool.scheme": "Inspect schemes, versions or a matching preview",
+  "tool.knowledgeSearch": "Search published knowledge evidence"
+}

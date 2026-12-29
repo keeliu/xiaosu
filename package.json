@@ -1,0 +1,22 @@
+{
+  "name": "xiaosu-ai-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "小塑 AI Agent 工作台：DSH 插件、Python 领域服务与 OpenSpec 规范",
+  "scripts": {
+    "tokens": "node scripts/build-tokens.mjs",
+    "build:client": "node scripts/build-client.mjs",
+    "build": "npm run tokens && npm run build:client",
+    "check:tokens": "node scripts/check-tokens.mjs",
+    "check:client": "node scripts/check-client.mjs",
+    "check": "npm run check:tokens && npm run check:client",
+    "validate:openspec": "openspec validate --all --strict --no-interactive"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.66.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

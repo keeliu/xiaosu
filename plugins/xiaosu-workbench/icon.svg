@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="xiaosu-icon-title">
+  <title id="xiaosu-icon-title">Xiaosu AI Workbench</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#141414"/>
+  <g stroke="#141414" stroke-width="1.2" stroke-linejoin="round">
+    <polygon points="32,9.5 52,19 32,28.5 12,19" fill="#00B24C"/>
+    <polygon points="12,19 32,28.5 32,53.5 12,44" fill="#0076FD"/>
+    <polygon points="52,19 32,28.5 32,53.5 52,44" fill="#00753A"/>
+  </g>
+  <polygon points="32,14.2 39.6,18.2 32,22.2 24.4,18.2" fill="#FFFFFF" opacity="0.26"/>
+  <g stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="2" stroke-linecap="round" fill="none">
+    <path d="M12 27.2 L32 36.7"/>
+    <path d="M52 27.2 L32 36.7"/>
+    <path d="M12 35.6 L32 45.1"/>
+    <path d="M52 35.6 L32 45.1"/>
+  </g>
+</svg>

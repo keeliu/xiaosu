@@ -1,0 +1,34 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    XIAOSU_ENV=production \
+    XIAOSU_DATA_DIR=/var/lib/xiaosu \
+    XIAOSU_AUTO_MIGRATE=0 \
+    XIAOSU_SEED_DEMO=0 \
+    XIAOSU_DEMO_AUTH=0 \
+    XIAOSU_DEMO_MODE=0 \
+    XIAOSU_SCHEDULER_ENABLED=1
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY services/domain/requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
+
+COPY services/domain /app
+# 演示知识/评测集仅用于演示租户；生产构建应移除或通过只读卷提供已授权数据。
+COPY data/demo /data/demo
+
+RUN mkdir -p /var/lib/xiaosu && useradd --create-home --uid 10001 xiaosu && chown -R xiaosu:xiaosu /app /var/lib/xiaosu /data/demo
+USER xiaosu
+
+EXPOSE 8787
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD curl -fsS http://127.0.0.1:8787/healthz || exit 1
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8787", "--proxy-headers"]
