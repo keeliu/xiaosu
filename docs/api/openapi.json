@@ -7207,6 +7207,73 @@
           }
         }
       }
+    },
+    "/api/v1/datasheets": {
+      "get": {
+        "tags": [
+          "masterdata"
+        ],
+        "summary": "List Datasheets",
+        "operationId": "list_datasheets_api_v1_datasheets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response List Datasheets Api V1 Datasheets Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasheets/{product_id}": {
+      "get": {
+        "tags": [
+          "masterdata"
+        ],
+        "summary": "Get Datasheet",
+        "operationId": "get_datasheet_api_v1_datasheets__product_id__get",
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Product Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Datasheet Api V1 Datasheets  Product Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

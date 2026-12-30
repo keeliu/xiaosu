@@ -310,6 +310,7 @@ export function App({ tokenCss = '', css = '' }) {
   const timers = useRef({})
   const utilsRef = useRef(null)
   const mainRef = useRef(null)
+  const shellRef = useRef(null)
   const focusSearchInput = useCallback(() => {
     const el = document.getElementById('xs-global-search')
     if (el && el.focus) el.focus()
@@ -480,7 +481,13 @@ export function App({ tokenCss = '', css = '' }) {
     if (lastPath.current !== route.path) {
       lastPath.current = route.path
       try {
-        window.scrollTo({ top: 0, behavior: 'auto' })
+        // 页面滚动发生在小塑根容器内（DSH 主面板不滚动文档），切页时回到该容器顶部。
+        const scroller = shellRef.current
+        if (scroller && typeof scroller.scrollTo === 'function') {
+          scroller.scrollTo({ top: 0, behavior: 'auto' })
+        } else {
+          window.scrollTo({ top: 0, behavior: 'auto' })
+        }
       } catch (e) {
         /* ignore */
       }
@@ -717,7 +724,7 @@ export function App({ tokenCss = '', css = '' }) {
 
   return (
     <AppErrorBoundary styleNode={<style>{tokenCss + '\n' + css}</style>}>
-      <div className="xs-app">
+      <div className="xs-app" ref={shellRef}>
         <style>{tokenCss + '\n' + css}</style>
         <a
           className="xs-skip-link"

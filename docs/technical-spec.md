@@ -375,6 +375,7 @@ Playbook 为版本化演示领域知识（`matching/playbooks.py` 或数据文�
 | GET/POST | `/api/v1/knowledge/eval`、`/api/v1/knowledge/eval/run` | 评测集、历史结果、运行 Recall@5/引用定位/P95 延迟 |
 | GET/POST/PATCH | `/api/v1/products`、`/api/v1/products/{id}` | 产品草稿/发布/停用；版本；筛选 |
 | GET/POST/PATCH | `/api/v1/property-values`、`/api/v1/property-values/{id}` | 物性五元组草稿/发布/停用；条件与单位校验；列表按产品/状态/关键词 |
+| GET | `/api/v1/datasheets`、`/api/v1/datasheets/{product_id}` | 已发布有效产品的物性表目录与单产品分组只读聚合；不含草稿/待审/已过期/已退役数据；详情不可见返回 404 |
 | GET/POST/PATCH | `/api/v1/formulas`、`/api/v1/formulas/{id}` | 配方头+组分；草稿可编辑；`submit-review`/`approve`/`publish`；质量分数合计校验；发布后不可改 |
 | GET/POST/PATCH | `/api/v1/process-windows`、`/api/v1/process-windows/{group_id}` | 窗口组（参数列表）；上下界校验；草稿/发布 |
 | GET | `/api/v1/patents-standard-literature`（或 `/knowledge/assets?asset_type=...`） | 专利/标准/文献主数据列表/详情 |

@@ -321,6 +321,23 @@ def retire_product(
 
 
 # ---------------------------------------------------------------- 物性
+@router.get("/datasheets")
+def list_datasheets(
+    user: UserContext = Depends(require_permission("master_data.read")),
+    db: Session = Depends(get_db),
+) -> dict:
+    return svc.list_datasheets(db, user)
+
+
+@router.get("/datasheets/{product_id}")
+def get_datasheet(
+    product_id: str,
+    user: UserContext = Depends(require_permission("master_data.read")),
+    db: Session = Depends(get_db),
+) -> dict:
+    return svc.get_datasheet(db, user, product_id)
+
+
 @router.get("/property-values")
 def list_property_values(
     product_id: str | None = Query(default=None),

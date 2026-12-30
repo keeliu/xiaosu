@@ -4,6 +4,7 @@ import { h, Fragment } from '../jsx.js'
 import { api, apiUrl, errorMeta, errorText } from '../api.js'
 import { Icon } from '../icons.jsx'
 import { ImportWizard } from '../ImportWizard.jsx'
+import { PropertyDatasheet } from './PropertyDatasheet.jsx'
 import {
   Badge,
   Button,
@@ -342,7 +343,7 @@ function MdDetailDrawer({ kind, id, ctx, open, onClose, onAction, refreshKey }) 
                 />
               </Card>
               {(d.properties || []).length ? (
-                <Card title={`物性列表（${d.properties.length}）`} actions={<a className="xs-btn xs-btn--ghost xs-btn--compact" href={`#/master-data?tab=property&product=${encodeURIComponent(d.id)}`}>在物性表标签查看 <Icon name="arrowRight" size={13} /></a>}>
+                <Card title={`物性列表（${d.properties.length}）`} actions={<a className="xs-btn xs-btn--ghost xs-btn--compact" href={`#/master-data?tab=property&product=${encodeURIComponent(d.id)}`} onClick={onClose}>在物性表标签查看 <Icon name="arrowRight" size={13} /></a>}>
                   <TableWrap label="产品物性列表">
 <thead>
                         <tr>
@@ -814,10 +815,13 @@ function ProductDraftModal({ open, ctx, onClose, onDone }) {
 // ---------------- 主页面 ----------------
 
 export function MasterDataPage({ ctx }) {
-  const defaults = useMemo(() => ({ tab: 'products', q: '', status: '', page: 1, page_size: 20, import: '', job: '', product: '' }), [])
+  const defaults = useMemo(() => ({ tab: 'products', q: '', status: '', page: 1, page_size: 20, import: '', job: '', product: '', view: '' }), [])
   const [query, setQuery] = useQueryParams(defaults, ctx.route, '/master-data')
   const tab = normalizeTab(query.tab)
   const tabConf = TAB_BY_ID[tab] || TABS[0]
+  // 物性表 tab 默认进入产品级阅读视图；view=records 才显示原有记录管理列表。
+  const propertyView = tab === 'property' ? (query.view === 'records' ? 'records' : 'datasheet') : ''
+  const propertyReading = propertyView === 'datasheet'
   const [qText, setQText] = useState(query.q || '')
   const [detail, setDetail] = useState(null) // {kind, id}
   const [action, setAction] = useState(null) // {action, target}
@@ -826,6 +830,8 @@ export function MasterDataPage({ ctx }) {
   const [activeJob, setActiveJob] = useState(null)
   const [productModal, setProductModal] = useState(false)
   const [detailRefresh, setDetailRefresh] = useState(0)
+  const [datasheetRefresh, setDatasheetRefresh] = useState(0)
+  const lastDatasheetRef = useRef('')
   const wizardOpenRef = useRef(false)
   wizardOpenRef.current = !!wizard
   const resumedRef = useRef(false)
@@ -838,6 +844,8 @@ export function MasterDataPage({ ctx }) {
   }, [query.q])
 
   const listRes = useResource(async () => {
+    // 阅读视图只请求 /datasheets，不拉取按记录展开的 property-values 管理列表。
+    if (propertyReading) return { items: [], total: 0 }
     if (tab === 'patents') {
       return api.knowledgeAssets({ asset_type: 'patent,standard,literature', q: query.q || undefined, status: query.status || undefined, page: query.page, page_size: query.page_size, tab: 'all' })
     }
@@ -849,7 +857,7 @@ export function MasterDataPage({ ctx }) {
       page: query.page,
       page_size: query.page_size,
     })
-  }, [tab, query.q, query.status, query.page, query.page_size, query.product, ctx.pageNonce])
+  }, [tab, propertyReading, query.q, query.status, query.page, query.page_size, query.product, ctx.pageNonce])
   const items = listOf(listRes.data)
   const total = totalOf(listRes.data, items)
   const loading = listRes.loading && !listRes.data
@@ -894,16 +902,31 @@ export function MasterDataPage({ ctx }) {
   const reloadAll = () => {
     listRes.reload()
     recentRes.reload()
+    setDatasheetRefresh((n) => n + 1)
   }
 
   const switchTab = (next) => {
-    setQuery({ tab: next, q: '', status: '', page: 1, product: '' })
+    if (tab === 'property' && next !== 'property') lastDatasheetRef.current = ''
+    setQuery({ tab: next, q: '', status: '', page: 1, product: '', view: '' })
     setQText('')
   }
   const applySearch = () => setQuery({ q: qText.trim(), page: 1, product: tab === 'products' ? '' : query.product })
   const resetFilters = () => {
     setQText('')
     setQuery({ q: '', status: '', page: 1, product: '' })
+  }
+  const onDatasheetSelect = (id, opts = {}) => {
+    lastDatasheetRef.current = id || ''
+    // sync:false 只同步“最近选择”，不重复写 URL。
+    if (opts.sync === false) return
+    setQuery({ product: id || '' }, { replace: !!opts.replace, resetPage: false })
+  }
+  const switchPropertyView = (next) => {
+    if (next === 'records') {
+      setQuery({ view: 'records', q: '', status: '', page: 1, product: '' })
+      return
+    }
+    setQuery({ view: '', q: '', status: '', page: 1, product: lastDatasheetRef.current || '' })
   }
 
   const onJob = (jobId, jobDetail) => {
@@ -1006,6 +1029,32 @@ export function MasterDataPage({ ctx }) {
 
       <Tabs tabs={TABS.map((t) => ({ id: t.id, label: t.label, icon: t.icon }))} active={tab} onChange={switchTab} label="基础资料标签" />
 
+      {tab === 'property' ? (
+        <div className="xs-datasheet-views" role="group" aria-label="物性表视图切换">
+          <div className="xs-datasheet-views__group">
+            <button
+              type="button"
+              className={cx('xs-datasheet-views__btn', propertyReading ? 'xs-datasheet-views__btn--active' : '')}
+              aria-pressed={propertyReading ? 'true' : 'false'}
+              onClick={() => switchPropertyView('datasheet')}
+            >
+              物性表
+            </button>
+            <button
+              type="button"
+              className={cx('xs-datasheet-views__btn', !propertyReading ? 'xs-datasheet-views__btn--active' : '')}
+              aria-pressed={!propertyReading ? 'true' : 'false'}
+              onClick={() => switchPropertyView('records')}
+            >
+              物性记录
+            </button>
+          </div>
+          <span className="xs-small xs-muted">
+            {propertyReading ? '按产品查看已发布且有效的物性；目录可搜索，阅读视图不展示草稿、待审、已过期或已退役数据。' : '记录管理：关键词/状态筛选、分页、查看详情、按权限编辑/退役，以及页头“导入数据”。'}
+          </span>
+        </div>
+      ) : null}
+
       {tab === 'patents' ? (
         <div style={{ marginBottom: 12 }}>
           <Notice tone="info" title="专利与标准（含技术文献）">
@@ -1014,10 +1063,19 @@ export function MasterDataPage({ ctx }) {
         </div>
       ) : (
         <div className="xs-small xs-muted" style={{ marginBottom: 8 }}>
-          {tab === 'products' ? '产品库：牌号、供应商、聚合物、增强/颜色、应用、工艺、合规与成本区间；参考图为示意。' : tab === 'property' ? '物性表：数值/文字值 + 单位 + 测试标准 + 条件 + 值类型；按五元组比较，典型值不等同保证值。' : tab === 'formula' ? '配方库：质量分数合计 100%±0.1、基体锁定、禁用物质拦截；非授权角色看到比例/成本掩码 “•••”。' : '工艺说明：按阶段分组的参数窗口（min ≤ typ ≤ max）、条件与风险；需工艺工程师确认。'}
+          {tab === 'products' ? '产品库：牌号、供应商、聚合物、增强/颜色、应用、工艺、合规与成本区间；参考图为示意。' : tab === 'property' ? propertyReading ? '物性表：按产品查看已发布且有效的物性数据；数值/文字值 + 单位 + 测试标准 + 条件 + 值类型，典型值不等同保证值。' : '物性记录：保留原记录管理列表；数值/文字值 + 单位 + 测试标准 + 条件 + 值类型，按五元组比较，典型值不等同保证值。' : tab === 'formula' ? '配方库：质量分数合计 100%±0.1、基体锁定、禁用物质拦截；非授权角色看到比例/成本掩码 “•••”。' : '工艺说明：按阶段分组的参数窗口（min ≤ typ ≤ max）、条件与风险；需工艺工程师确认。'}
         </div>
       )}
 
+      {propertyReading ? (
+        <PropertyDatasheet
+          productId={query.product || ''}
+          refreshKey={datasheetRefresh}
+          onSelect={onDatasheetSelect}
+          onShowRecords={() => switchPropertyView('records')}
+        />
+      ) : (
+        <Fragment>
       {tab === 'products' && canWriteMd ? (
         <div className="xs-row" style={{ marginBottom: 12 }}>
           <Button icon="plus" onClick={() => setProductModal(true)}>
@@ -1421,6 +1479,8 @@ export function MasterDataPage({ ctx }) {
             label="基础资料分页"
           />
         </div>
+      )}
+        </Fragment>
       )}
 
       {canReadImports ? (

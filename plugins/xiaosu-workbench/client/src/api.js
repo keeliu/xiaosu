@@ -427,6 +427,8 @@ export const api = {
   // 基础资料
   mdList: (resource, query) => get(`/${resource}`, query),
   mdItem: (resource, id) => get(`/${resource}/${encodeURIComponent(id)}`),
+  datasheets: () => get('/datasheets'),
+  datasheet: (productId) => get(`/datasheets/${encodeURIComponent(productId)}`),
   mdCreate: (resource, body) => post(`/${resource}`, body, { idempotency: genKey('md') }),
   mdUpdate: (resource, id, body) => patch(`/${resource}/${encodeURIComponent(id)}`, body),
   mdAction: (resource, id, action, body) => post(`/${resource}/${encodeURIComponent(id)}/${action}`, body || {}),

@@ -43,7 +43,9 @@ from ..matching.properties import (
     condition_signature,
     normalize_condition,
     normalize_unit,
+    property_category,
     property_meta,
+    property_display_order,
     validate_property_record,
 )
 from ..models import FormulaComponent, FormulaVersion, ProcessWindow, Product, PropertyValue
@@ -897,6 +899,162 @@ def _property_visible(pv: PropertyValue) -> bool:
     if pv.valid_until is not None and pv.valid_until < date.today():
         return False
     return True
+
+
+def _datasheet_product(product: Product) -> dict[str, Any]:
+    """物性表/产品数据表可公开展示的产品字段（不含成本等内部信息）。"""
+    return {
+        "id": product.id,
+        "grade_code": product.grade_code,
+        "name": product.name,
+        "supplier": product.supplier,
+        "polymer_code": product.polymer_code,
+        "material_category": product.material_category or "",
+        "reinforcement": product.reinforcement or "",
+        "color": product.color or "",
+        "color_hex": product.color_hex or "#C8C8C8",
+        "shape_tags": list(product.shape_tags_json or []),
+        "features": list(product.features_json or []),
+        "application_tags": list(product.application_tags_json or []),
+        "process_methods": list(product.process_methods_json or []),
+        "compliance": list(product.compliance_json or []),
+        "is_demo": bool(product.is_demo),
+        "status": product.status,
+        "version_no": product.version_no,
+        "valid_from": product.valid_from,
+        "valid_to": product.valid_to,
+        "updated_at": product.updated_at,
+        "image_url": f"/api/v1/products/{product.id}/image",
+    }
+
+
+def _datasheet_row(pv: PropertyValue) -> dict[str, Any]:
+    meta = property_meta(pv.property_code)
+    return {
+        "id": pv.id,
+        "product_id": pv.product_id,
+        "property_code": pv.property_code,
+        "property_name": pv.property_name or meta.get("label", pv.property_code),
+        "value_num": pv.value_num,
+        "value_text": pv.value_text,
+        "unit": pv.unit or "",
+        "test_standard": pv.test_standard or "",
+        "condition": dict(pv.condition_json or {}),
+        "condition_signature": condition_signature(pv.condition_json or {}, pv.property_code),
+        "value_type": pv.value_type or "typical",
+        "value_type_label": VALUE_TYPE_LABELS.get(pv.value_type or "typical", pv.value_type or ""),
+        "is_demo": bool(pv.is_demo),
+    }
+
+
+def _datasheet_property_rows(db: Session, tenant_id: str, product_ids: list[str], *, today: date) -> list[PropertyValue]:
+    if not product_ids:
+        return []
+    stmt = select(PropertyValue).where(
+        PropertyValue.tenant_id == tenant_id,
+        PropertyValue.product_id.in_(product_ids),
+        PropertyValue.status == MD_PUBLISHED,
+        or_(PropertyValue.valid_until.is_(None), PropertyValue.valid_until >= today),
+    )
+    return list(db.scalars(stmt).all())
+
+
+def list_datasheets(db: Session, user: UserContext) -> dict[str, Any]:
+    """已发布且有效产品的物性表目录（只读，不区分角色）。"""
+    today = date.today()
+    stmt = (
+        select(Product)
+        .where(Product.tenant_id == user.tenant_id, Product.status == MD_PUBLISHED)
+        .order_by(Product.grade_code.asc(), Product.name.asc(), Product.id.asc())
+    )
+    products = [p for p in db.scalars(stmt).all() if _product_visible(p)]
+    ids = [p.id for p in products]
+    counts: dict[str, int] = {}
+    if ids:
+        stmt_count = (
+            select(PropertyValue.product_id, func.count())
+            .where(
+                PropertyValue.tenant_id == user.tenant_id,
+                PropertyValue.product_id.in_(ids),
+                PropertyValue.status == MD_PUBLISHED,
+                or_(PropertyValue.valid_until.is_(None), PropertyValue.valid_until >= today),
+            )
+            .group_by(PropertyValue.product_id)
+        )
+        counts = {pid: int(count) for pid, count in db.execute(stmt_count).all()}
+    items = []
+    for product in products:
+        item = _datasheet_product(product)
+        item["property_count"] = counts.get(product.id, 0)
+        items.append(item)
+    return {"items": items, "total": len(items), "generated_at": utcnow()}
+
+
+def get_datasheet(db: Session, user: UserContext, product_id: str) -> dict[str, Any]:
+    """单个已发布且有效产品的物性表：按类别分组，同属性多条件归入同一属性块。"""
+    today = date.today()
+    product = db.get(Product, product_id) if product_id else None
+    if product is None or product.tenant_id != user.tenant_id or not _product_visible(product):
+        raise not_found("物性表", product_id)
+
+    rows = _datasheet_property_rows(db, user.tenant_id, [product.id], today=today)
+    by_property: dict[str, list[PropertyValue]] = {}
+    for row in rows:
+        code = (row.property_code or "").strip()
+        by_property.setdefault(code, []).append(row)
+
+    blocks: list[dict[str, Any]] = []
+    for code, prop_rows in by_property.items():
+        prop_rows.sort(
+            key=lambda pv: (
+                condition_signature(pv.condition_json or {}, pv.property_code),
+                pv.test_standard or "",
+                pv.value_type or "typical",
+                pv.id,
+            )
+        )
+        meta = property_meta(code)
+        blocks.append(
+            {
+                "property_code": code,
+                "label": meta.get("label", code) if code in PROPERTY_SCHEMA else (prop_rows[0].property_name or code),
+                "category_code": property_category(code)["code"],
+                "category_label": property_category(code)["label"],
+                "category_order": property_category(code)["order"],
+                "display_order": property_display_order(code),
+                "rows": [_datasheet_row(pv) for pv in prop_rows],
+            }
+        )
+    blocks.sort(
+        key=lambda block: (
+            block["category_order"],
+            block["display_order"],
+            block["property_code"],
+        )
+    )
+
+    groups_by_code: dict[str, dict[str, Any]] = {}
+    for block in blocks:
+        category = property_category(block["property_code"])
+        group = groups_by_code.get(category["code"])
+        if group is None:
+            group = {
+                "code": category["code"],
+                "label": category["label"],
+                "order": category["order"],
+                "items": [],
+            }
+            groups_by_code[category["code"]] = group
+        group["items"].append(block)
+
+    product_data = _datasheet_product(product)
+    product_data["property_count"] = len(rows)
+    return {
+        "product": product_data,
+        "groups": sorted(groups_by_code.values(), key=lambda g: g["order"]),
+        "property_count": len(rows),
+        "generated_at": utcnow(),
+    }
 
 
 def _load_property(db: Session, user: UserContext, property_id: str) -> PropertyValue:

@@ -773,3 +773,142 @@ def test_product_detail_aggregates_published_children(client, engineer_headers, 
     assert len(viewer_detail["properties"]) == 1 and len(viewer_detail["formulas"]) == 1
     assert len(viewer_detail["process_windows"]) == 1
     assert viewer_detail["cost_masked"] is True and viewer_detail["cost_min"] is None
+
+
+# ---------------------------------------------------------------- 物性表（TDS 读模型）
+def _publish_property(client, engineer_headers, quality_headers, knowledge_headers, product_id, **overrides):
+    payload = {
+        "product_id": product_id,
+        "property_code": "density",
+        "value_num": 1.2,
+        "unit": "g/cm³",
+        "test_standard": "ISO 1183",
+        "condition": {"temperature_c": 23},
+        "value_type": "typical",
+    }
+    payload.update(overrides)
+    created = client.post("/api/v1/property-values", headers=engineer_headers, json=payload)
+    assert created.status_code == 200, created.text
+    prop_id = created.json()["id"]
+    assert client.post(f"/api/v1/property-values/{prop_id}/submit-review", headers=engineer_headers).status_code == 200
+    approved = client.post(f"/api/v1/property-values/{prop_id}/approve", headers=quality_headers, json={})
+    assert approved.status_code == 200, approved.text
+    published = client.post(f"/api/v1/property-values/{prop_id}/publish", headers=knowledge_headers, json={})
+    assert published.status_code == 200, published.text
+    return prop_id
+
+
+def test_datasheet_directory_visibility_and_detail_grouping(client, engineer_headers, quality_headers, knowledge_headers, viewer_headers):
+    # 已发布有效产品 + 已发布但过期的产品 + 草稿产品
+    pid = create_published_product(client, grade_code="PA66-GF30 HF")
+    other_id = create_published_product(client, grade_code="PA66-GF30 HF-B", color="黑色", color_hex="#111827")
+    expired_pid = create_published_product(
+        client, grade_code="EXP-01", color="本色", color_hex="#F5F5F5",
+        valid_from="2019-01-01", valid_to="2020-01-01",
+    )
+    draft = client.post(
+        "/api/v1/products", headers=engineer_headers,
+        json=product_payload(grade_code="PA66-DRAFT", name="草稿牌号", color="白色", color_hex="#FFFFFF"),
+    )
+    assert draft.status_code == 200, draft.text
+    draft_pid = draft.json()["id"]
+
+    # HDT 同属性不同测试条件：一行一个条件，不相互合并/平均
+    _publish_property(client, engineer_headers, quality_headers, knowledge_headers, pid, property_code="density", value_num=1.2)
+    _publish_property(
+        client, engineer_headers, quality_headers, knowledge_headers, pid,
+        property_code="tensile_strength", value_num=60.0, unit="MPa", test_standard="ISO 527-2",
+        condition={"temperature_c": 23}, value_type="guaranteed",
+    )
+    _publish_property(
+        client, engineer_headers, quality_headers, knowledge_headers, pid,
+        property_code="hdt", value_num=125, unit="°C", test_standard="ISO 75-2", condition={"load_mpa": 1.8},
+    )
+    _publish_property(
+        client, engineer_headers, quality_headers, knowledge_headers, pid,
+        property_code="hdt", value_num=136, unit="°C", test_standard="ISO 75-2", condition={"load_mpa": 0.45},
+    )
+    # 草稿、过期、已退役物性记录都不得进入物性表
+    draft_prop = client.post(
+        "/api/v1/property-values", headers=engineer_headers,
+        json={
+            "product_id": pid, "property_code": "density", "value_num": 1.25, "unit": "g/cm³",
+            "test_standard": "ISO 1183", "condition": {"temperature_c": 23},
+        },
+    )
+    assert draft_prop.status_code == 200, draft_prop.text
+    _publish_property(
+        client, engineer_headers, quality_headers, knowledge_headers, pid,
+        property_code="density", value_num=1.3, condition={"temperature_c": 40}, valid_until="2020-12-31",
+    )
+    retired_prop_id = _publish_property(
+        client, engineer_headers, quality_headers, knowledge_headers, pid,
+        property_code="mfi", value_num=10.0, unit="g/10min", test_standard="ISO 1133",
+        condition={"temperature_c": 230, "load_kg": 2.16},
+    )
+    retired = client.post(
+        f"/api/v1/property-values/{retired_prop_id}/retire", headers=knowledge_headers, json={"reason": "数据撤回"},
+    )
+    assert retired.status_code == 200, retired.text
+    # 其他已发布产品只有 1 条物性，目录计数按产品独立统计
+    _publish_property(
+        client, engineer_headers, quality_headers, knowledge_headers, other_id,
+        property_code="density", value_num=1.18, condition={"temperature_c": 23},
+    )
+
+    # 目录：无论是只读访客还是特权角色，都只返回已发布且有效的产品
+    for headers in (viewer_headers, engineer_headers):
+        directory = client.get("/api/v1/datasheets", headers=headers)
+        assert directory.status_code == 200, directory.text
+        body = directory.json()
+        ids = [item["id"] for item in body["items"]]
+        assert ids == [pid, other_id], body
+        assert body["total"] == 2
+        first = body["items"][0]
+        assert first["grade_code"] == "PA66-GF30 HF" and first["property_count"] == 4
+        assert body["items"][1]["property_count"] == 1
+        assert "generated_at" in body
+        assert not any(key.startswith("cost") for key in first)
+        assert draft_pid not in ids and expired_pid not in ids
+
+    detail = client.get(f"/api/v1/datasheets/{pid}", headers=viewer_headers)
+    assert detail.status_code == 200, detail.text
+    data = detail.json()
+    assert data["property_count"] == 4
+    assert data["product"]["id"] == pid and data["product"]["grade_code"] == "PA66-GF30 HF"
+    assert not any(key.startswith("cost") for key in data["product"])
+    assert data["product"]["image_url"] == f"/api/v1/products/{pid}/image"
+    assert "generated_at" in data
+
+    # 分类顺序 + 空组不返回
+    assert [group["code"] for group in data["groups"]] == ["physical", "mechanical", "thermal"]
+    assert [group["label"] for group in data["groups"]] == ["物理性能", "机械性能", "热性能"]
+    by_code = {group["code"]: group for group in data["groups"]}
+    assert [item["property_code"] for item in by_code["physical"]["items"]] == ["density"]
+    density_block = by_code["physical"]["items"][0]
+    assert density_block["label"] == "密度" and len(density_block["rows"]) == 1
+    assert density_block["rows"][0]["value_num"] == 1.2 and density_block["rows"][0]["value_type"] == "typical"
+    assert density_block["rows"][0]["condition"] == {"temperature_c": 23}
+    # 草稿/过期密度记录不出现
+    assert {row["value_num"] for row in density_block["rows"]} == {1.2}
+
+    tensile_block = by_code["mechanical"]["items"][0]
+    assert tensile_block["property_code"] == "tensile_strength" and tensile_block["label"] == "拉伸强度"
+    assert tensile_block["rows"][0]["value_type"] == "guaranteed"
+    assert tensile_block["rows"][0]["value_type_label"] == "保证值"
+    assert tensile_block["rows"][0]["value_num"] == 60.0 and tensile_block["rows"][0]["unit"] == "MPa"
+    assert tensile_block["rows"][0]["test_standard"] == "ISO 527-2"
+
+    # 同属性不同条件：一个属性块两行，按条件签名稳定排序
+    hdt_block = by_code["thermal"]["items"][0]
+    assert hdt_block["property_code"] == "hdt" and hdt_block["label"] == "热变形温度"
+    assert len(hdt_block["rows"]) == 2
+    assert [row["condition"]["load_mpa"] for row in hdt_block["rows"]] == [0.45, 1.8]
+    assert [row["value_num"] for row in hdt_block["rows"]] == [136, 125]
+
+    # 未公开/无效产品不返回物性表，也不泄露数据
+    for hidden_id in (draft_pid, expired_pid, "not-exist"):
+        for headers in (viewer_headers, engineer_headers):
+            hidden = client.get(f"/api/v1/datasheets/{hidden_id}", headers=headers)
+            assert hidden.status_code == 404, hidden.text
+            assert hidden.json()["code"] == "NOT_FOUND"

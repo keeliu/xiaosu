@@ -76,6 +76,64 @@ PROPERTY_SCHEMA: dict[str, dict[str, Any]] = {
 
 PROPERTY_LABELS = {k: v["label"] for k, v in PROPERTY_SCHEMA.items()}
 
+# 物性表阅读视图的展示分类与顺序（仅展示元数据，不参与录入校验与匹配）。
+# 未知物性码统一落入“其他性能”，保证不丢数据。
+PROPERTY_CATEGORIES: list[dict[str, Any]] = [
+    {"code": "physical", "label": "物理性能", "order": 10},
+    {"code": "mechanical", "label": "机械性能", "order": 20},
+    {"code": "thermal", "label": "热性能", "order": 30},
+    {"code": "flame", "label": "阻燃性能", "order": 40},
+    {"code": "other", "label": "其他性能", "order": 90},
+]
+PROPERTY_CATEGORY_BY_CODE = {item["code"]: item for item in PROPERTY_CATEGORIES}
+PROPERTY_CATEGORY_MAP: dict[str, str] = {
+    "density": "physical",
+    "water_absorption": "physical",
+    "mfi": "physical",
+    "tensile_strength": "mechanical",
+    "tensile_modulus": "mechanical",
+    "flexural_modulus": "mechanical",
+    "notched_izod": "mechanical",
+    "elongation_at_break": "mechanical",
+    "hdt": "thermal",
+    "heat_aging_retention": "thermal",
+    "ul94": "flame",
+    "chemical_resistance": "other",
+    "cost": "other",
+    "compliance": "other",
+    "process": "other",
+    "color": "other",
+}
+PROPERTY_DISPLAY_ORDER: dict[str, int] = {
+    "density": 10,
+    "water_absorption": 20,
+    "mfi": 30,
+    "tensile_strength": 10,
+    "tensile_modulus": 20,
+    "flexural_modulus": 30,
+    "notched_izod": 40,
+    "elongation_at_break": 50,
+    "hdt": 10,
+    "heat_aging_retention": 20,
+    "ul94": 10,
+    "chemical_resistance": 10,
+    "cost": 20,
+    "compliance": 30,
+    "process": 40,
+    "color": 50,
+}
+
+
+def property_category(code: str | None) -> dict[str, Any]:
+    """返回物性码所属展示类别；未知码归入“其他性能”。"""
+    key = (code or "").strip()
+    return PROPERTY_CATEGORY_BY_CODE[PROPERTY_CATEGORY_MAP.get(key, "other")]
+
+
+def property_display_order(code: str | None) -> int:
+    return PROPERTY_DISPLAY_ORDER.get((code or "").strip(), 999)
+
+
 # 条件别名归一（外部导入/TDS/自由文本解析共用）
 CONDITION_ALIASES = {
     "temperature": "temperature_c", "temp": "temperature_c", "temperature_c": "temperature_c", "温度": "temperature_c",
